@@ -4290,6 +4290,7 @@ const TF = {
     flightSection:"Your flight",netLabel:"NET",staffPay:"Book as Better Bookings",staffNote:"Net price, no charge — the supplier invoices Better Bookings. Registered on the booking; no customer email.",staffBadge:"Staff · net",flightSel:"Select your flight",flyingTo:"Flying to",flyingFrom:"Flying from",depAirport:"Departure airport",arrAirport:"Arrival airport",airlineOpt:"Airline (optional)",airlinePh:"e.g. Ryanair",flightSearchBtn:"Search flights",flightsFound:"flight(s) found",flightNoneFound:"No flights found — try another airport or enter the number manually.",flightManualExp:"Or enter flight number manually",foSearchPh:"Search airport…",
     next:"Continue",back:"Back",searchBtn:"See prices",searching:"Searching…",
     dateErr:"Please choose a valid date and time.",needLoc:"Please set pick-up and drop-off.",needVerify:"Please verify the address.",
+    airportOff:"Transfers from this airport can't be booked online yet. Contact us and we'll arrange it for you.",
     needAirport:"One side must be an airport — pick it from the Airports list.",
     none:"No transfers available for this route.",seats:"seats",freeCancel:"Free cancellation until",select:"Select",
     perLegOut:"Outbound",perLegRet:"Return",vehTitle:"Choose your vehicle",orSimilar:"or similar",
@@ -4314,6 +4315,7 @@ const TF = {
     flightSection:"Zborul tău",netLabel:"NET",staffPay:"Rezervă ca Better Bookings",staffNote:"Preț net, fără taxă — furnizorul facturează către Better Bookings. Înregistrat pe rezervare; fără email de client.",staffBadge:"Staff · net",flightSel:"Selectează zborul",flyingTo:"Zbor spre",flyingFrom:"Zbor din",depAirport:"Aeroport de plecare",arrAirport:"Aeroport de sosire",airlineOpt:"Companie aeriană (opțional)",airlinePh:"ex. Ryanair",flightSearchBtn:"Caută zboruri",flightsFound:"zbor(uri) găsite",flightNoneFound:"Niciun zbor găsit — încearcă alt aeroport sau introdu numărul manual.",flightManualExp:"Sau introdu numărul zborului manual",foSearchPh:"Caută aeroport…",
     next:"Continuă",back:"Înapoi",searchBtn:"Vezi prețurile",searching:"Se caută…",
     dateErr:"Te rugăm să alegi o dată și oră valide.",needLoc:"Te rugăm să setezi preluarea și destinația.",needVerify:"Te rugăm să verifici adresa.",
+    airportOff:"Transferurile de la acest aeroport nu pot fi încă rezervate online. Contactează-ne și ne ocupăm noi.",
     needAirport:"Una dintre locații trebuie să fie un aeroport — alege-l din lista de Aeroporturi.",
     none:"Nu sunt transferuri disponibile pentru această rută.",seats:"locuri",freeCancel:"Anulare gratuită până la",select:"Selectează",
     perLegOut:"Tur",perLegRet:"Retur",vehTitle:"Alege vehiculul",orSimilar:"sau similar",
@@ -4338,6 +4340,7 @@ const TF = {
     flightSection:"Il tuo volo",netLabel:"NETTO",staffPay:"Prenota come Better Bookings",staffNote:"Prezzo netto, nessun addebito — il fornitore fattura Better Bookings. Registrato sulla prenotazione, senza email al cliente.",staffBadge:"Staff · netto",flightSel:"Seleziona il tuo volo",flyingTo:"Volo verso",flyingFrom:"Volo da",depAirport:"Aeroporto di partenza",arrAirport:"Aeroporto di arrivo",airlineOpt:"Compagnia (opzionale)",airlinePh:"es. Ryanair",flightSearchBtn:"Cerca voli",flightsFound:"voli trovati",flightNoneFound:"Nessun volo trovato — prova un altro aeroporto o inserisci il numero manualmente.",flightManualExp:"Oppure inserisci il numero volo manualmente",foSearchPh:"Cerca aeroporto…",
     next:"Continua",back:"Indietro",searchBtn:"Vedi i prezzi",searching:"Cerco…",
     dateErr:"Scegli una data e un'ora valide.",needLoc:"Imposta ritiro e destinazione.",needVerify:"Verifica l'indirizzo.",
+    airportOff:"I transfer da questo aeroporto non sono ancora prenotabili online. Contattaci e lo organizziamo noi.",
     needAirport:"Un lato deve essere un aeroporto — sceglilo dalla sezione Aeroporti.",
     none:"Nessun transfer disponibile per questa tratta.",seats:"posti",freeCancel:"Cancellazione gratuita fino al",select:"Scegli",
     perLegOut:"Andata",perLegRet:"Ritorno",vehTitle:"Scegli il veicolo",orSimilar:"o simile",
@@ -4362,6 +4365,7 @@ const TF = {
     flightSection:"Tu vuelo",netLabel:"NETO",staffPay:"Reservar como Better Bookings",staffNote:"Precio neto, sin cargo — el proveedor factura a Better Bookings. Registrado en la reserva, sin email al cliente.",staffBadge:"Staff · neto",flightSel:"Selecciona tu vuelo",flyingTo:"Vuelo hacia",flyingFrom:"Vuelo desde",depAirport:"Aeropuerto de salida",arrAirport:"Aeropuerto de llegada",airlineOpt:"Aerolínea (opcional)",airlinePh:"p. ej. Ryanair",flightSearchBtn:"Buscar vuelos",flightsFound:"vuelo(s) encontrados",flightNoneFound:"No se han encontrado vuelos — prueba otro aeropuerto o introduce el número manualmente.",flightManualExp:"O introduce el número de vuelo manualmente",foSearchPh:"Buscar aeropuerto…",
     next:"Continuar",back:"Atrás",searchBtn:"Ver precios",searching:"Buscando…",
     dateErr:"Elige una fecha y hora válidas.",needLoc:"Indica recogida y destino.",needVerify:"Verifica la dirección.",
+    airportOff:"Los traslados desde este aeropuerto aún no se pueden reservar online. Contáctanos y lo organizamos nosotros.",
     needAirport:"Un lado debe ser un aeropuerto — elígelo de la lista de Aeropuertos.",
     none:"No hay traslados disponibles para esta ruta.",seats:"plazas",freeCancel:"Cancelación gratuita hasta",select:"Elegir",
     perLegOut:"Ida",perLegRet:"Vuelta",vehTitle:"Elige tu vehículo",orSimilar:"o similar",
@@ -4386,6 +4390,7 @@ const TF = {
     flightSection:"Votre vol",netLabel:"NET",staffPay:"Réserver en tant que Better Bookings",staffNote:"Prix net, aucun débit — le fournisseur facture Better Bookings. Enregistré sur la réservation, sans email au client.",staffBadge:"Staff · net",flightSel:"Sélectionnez votre vol",flyingTo:"Vol vers",flyingFrom:"Vol depuis",depAirport:"Aéroport de départ",arrAirport:"Aéroport d'arrivée",airlineOpt:"Compagnie (facultatif)",airlinePh:"ex. Ryanair",flightSearchBtn:"Rechercher des vols",flightsFound:"vol(s) trouvés",flightNoneFound:"Aucun vol trouvé — essayez un autre aéroport ou saisissez le numéro manuellement.",flightManualExp:"Ou saisissez le numéro de vol manuellement",foSearchPh:"Rechercher un aéroport…",
     next:"Continuer",back:"Retour",searchBtn:"Voir les prix",searching:"Recherche…",
     dateErr:"Choisissez une date et une heure valides.",needLoc:"Indiquez la prise en charge et la destination.",needVerify:"Vérifiez l'adresse.",
+    airportOff:"Les transferts depuis cet aéroport ne sont pas encore réservables en ligne. Contactez-nous et nous l'organisons pour vous.",
     needAirport:"Un côté doit être un aéroport — choisissez-le dans la liste des Aéroports.",
     none:"Aucun transfert disponible pour cet itinéraire.",seats:"places",freeCancel:"Annulation gratuite jusqu'au",select:"Choisir",
     perLegOut:"Aller",perLegRet:"Retour",vehTitle:"Choisissez votre véhicule",orSimilar:"ou similaire",
@@ -4410,6 +4415,7 @@ const TF = {
     flightSection:"Je vlucht",netLabel:"NETTO",staffPay:"Boeken als Better Bookings",staffNote:"Nettoprijs, geen afschrijving — de leverancier factureert Better Bookings. Geregistreerd op de boeking, zonder e-mail aan de klant.",staffBadge:"Staff · netto",flightSel:"Selecteer je vlucht",flyingTo:"Vlucht naar",flyingFrom:"Vlucht vanaf",depAirport:"Vertrekluchthaven",arrAirport:"Aankomstluchthaven",airlineOpt:"Luchtvaartmaatschappij (optioneel)",airlinePh:"bijv. Ryanair",flightSearchBtn:"Zoek vluchten",flightsFound:"vlucht(en) gevonden",flightNoneFound:"Geen vluchten gevonden — probeer een andere luchthaven of voer het nummer handmatig in.",flightManualExp:"Of voer het vluchtnummer handmatig in",foSearchPh:"Zoek luchthaven…",
     next:"Doorgaan",back:"Terug",searchBtn:"Bekijk prijzen",searching:"Zoeken…",
     dateErr:"Kies een geldige datum en tijd.",needLoc:"Stel ophalen en bestemming in.",needVerify:"Verifieer het adres.",
+    airportOff:"Transfers vanaf deze luchthaven zijn nog niet online te boeken. Neem contact met ons op, dan regelen wij het.",
     needAirport:"Eén kant moet een luchthaven zijn — kies deze uit de lijst met Luchthavens.",
     none:"Geen transfers beschikbaar voor deze route.",seats:"zitplaatsen",freeCancel:"Gratis annuleren tot",select:"Kies",
     perLegOut:"Heen",perLegRet:"Terug",vehTitle:"Kies je voertuig",orSimilar:"of vergelijkbaar",
@@ -4434,6 +4440,7 @@ const TF = {
     flightSection:"Ihr Flug",netLabel:"NETTO",staffPay:"Als Better Bookings buchen",staffNote:"Nettopreis, keine Abbuchung — der Anbieter stellt Better Bookings in Rechnung. Auf der Buchung erfasst, ohne Kunden-E-Mail.",staffBadge:"Staff · netto",flightSel:"Wählen Sie Ihren Flug",flyingTo:"Flug nach",flyingFrom:"Flug von",depAirport:"Abflughafen",arrAirport:"Ankunftsflughafen",airlineOpt:"Fluggesellschaft (optional)",airlinePh:"z. B. Ryanair",flightSearchBtn:"Flüge suchen",flightsFound:"Flug/Flüge gefunden",flightNoneFound:"Keine Flüge gefunden — versuchen Sie einen anderen Flughafen oder geben Sie die Nummer manuell ein.",flightManualExp:"Oder Flugnummer manuell eingeben",foSearchPh:"Flughafen suchen…",
     next:"Weiter",back:"Zurück",searchBtn:"Preise ansehen",searching:"Suche…",
     dateErr:"Bitte wählen Sie ein gültiges Datum und eine gültige Uhrzeit.",needLoc:"Bitte Abholung und Ziel angeben.",needVerify:"Bitte Adresse überprüfen.",
+    airportOff:"Transfers ab diesem Flughafen sind noch nicht online buchbar. Kontaktieren Sie uns, wir organisieren das für Sie.",
     needAirport:"Eine Seite muss ein Flughafen sein — wählen Sie ihn aus der Flughafen-Liste.",
     none:"Keine Transfers für diese Strecke verfügbar.",seats:"Sitzplätze",freeCancel:"Kostenlose Stornierung bis",select:"Wählen",
     perLegOut:"Hinfahrt",perLegRet:"Rückfahrt",vehTitle:"Wählen Sie Ihr Fahrzeug",orSimilar:"oder ähnlich",
@@ -4631,7 +4638,14 @@ function TransferFlow({b,lang,onClose}){
         body:JSON.stringify({legs:buildLegs(false),pax,lang})});
       const d=await r.json(); const list=Array.isArray(d.options)?d.options:[];
       setOptions(list);
-      if(!list.length) setSearchErr(d.error?`${tf.none} [${d.error}]`:tf.none);
+      if(!list.length){
+        // WT 403 "IATA location is not enabled for this agency" = aeroporto non attivo sul
+        // nostro account World Transfer: messaggio chiaro, non l'errore tecnico. Il dettaglio
+        // tecnico resta visibile solo in modalità staff.
+        const err=String(d.error||"");
+        if(/IATA location is not enabled/i.test(err)) setSearchErr(tf.airportOff+(staffMode?` [${err}]`:""));
+        else setSearchErr(err&&staffMode?`${tf.none} [${err}]`:tf.none);
+      }
     }catch{ setSearchErr(tf.none); } finally{ setSearching(false); }
   }
   useEffect(()=>{ if(step==="vehicle"&&!options.length&&!searching&&!searchErr) runSearch(); },[step]);
