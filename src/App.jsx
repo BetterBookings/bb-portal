@@ -136,6 +136,9 @@ a{text-decoration:none}
 }
 .bb-ov{columns:2 380px;column-gap:20px;text-align:left}
 .bb-ov>.card{break-inside:avoid;margin-bottom:20px;display:block}
+.bb-pay{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start;text-align:left;max-width:960px;margin:0 auto}
+.bb-pay-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(max-width:760px){.bb-pay{grid-template-columns:minmax(0,1fr);gap:12px}}
 /* ── Redesign B: menu in basso (telefono) e menu in alto (computer) ── */
 .bb-bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid ${C.border};
   display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
@@ -2749,92 +2752,156 @@ function InvoiceList({b,t}){
   ))}</>;
 }
 
-function Payments({b,lang}){
+// Testi della scheda Pagamenti (nuova grafica B).
+const PAY_UI = {
+  EN:{rates:"Instalments",invoices:"Invoices",tripTotal:"Trip total",paidAmt:"Paid",toPay:"To pay",allPaid:"All paid",paidLbl:"Paid",dueOn:"Due on",inDays:"in {n} days",tomorrow:"tomorrow",today:"today",overdue:"overdue",otherWay:"Want to pay another way?",questions:"Questions about a payment?",writeUs:"Write to us"},
+  IT:{rates:"Rate",invoices:"Fatture",tripTotal:"Totale viaggio",paidAmt:"Pagato",toPay:"Da pagare",allPaid:"Tutto pagato",paidLbl:"Pagata",dueOn:"Scade il",inDays:"tra {n} giorni",tomorrow:"domani",today:"oggi",overdue:"scaduta",otherWay:"Vuoi pagare in altro modo?",questions:"Domande su un pagamento?",writeUs:"Scrivici"},
+  ES:{rates:"Plazos",invoices:"Facturas",tripTotal:"Total del viaje",paidAmt:"Pagado",toPay:"Pendiente",allPaid:"Todo pagado",paidLbl:"Pagado",dueOn:"Vence el",inDays:"en {n} días",tomorrow:"mañana",today:"hoy",overdue:"vencido",otherWay:"¿Quieres pagar de otra forma?",questions:"¿Dudas sobre un pago?",writeUs:"Escríbenos"},
+  FR:{rates:"Échéances",invoices:"Factures",tripTotal:"Total du voyage",paidAmt:"Payé",toPay:"À payer",allPaid:"Tout est payé",paidLbl:"Payé",dueOn:"Échéance le",inDays:"dans {n} jours",tomorrow:"demain",today:"aujourd’hui",overdue:"en retard",otherWay:"Vous voulez payer autrement ?",questions:"Une question sur un paiement ?",writeUs:"Écrivez-nous"},
+  DE:{rates:"Raten",invoices:"Rechnungen",tripTotal:"Reisepreis gesamt",paidAmt:"Bezahlt",toPay:"Offen",allPaid:"Alles bezahlt",paidLbl:"Bezahlt",dueOn:"Fällig am",inDays:"in {n} Tagen",tomorrow:"morgen",today:"heute",overdue:"überfällig",otherWay:"Lieber anders bezahlen?",questions:"Fragen zu einer Zahlung?",writeUs:"Schreiben Sie uns"},
+  NL:{rates:"Termijnen",invoices:"Facturen",tripTotal:"Totaal reis",paidAmt:"Betaald",toPay:"Te betalen",allPaid:"Alles betaald",paidLbl:"Betaald",dueOn:"Vervalt op",inDays:"over {n} dagen",tomorrow:"morgen",today:"vandaag",overdue:"verlopen",otherWay:"Liever op een andere manier betalen?",questions:"Vragen over een betaling?",writeUs:"Schrijf ons"},
+  RO:{rates:"Rate",invoices:"Facturi",tripTotal:"Total călătorie",paidAmt:"Plătit",toPay:"De plătit",allPaid:"Totul plătit",paidLbl:"Plătită",dueOn:"Scadentă pe",inDays:"în {n} zile",tomorrow:"mâine",today:"azi",overdue:"depășită",otherWay:"Vrei să plătești altfel?",questions:"Întrebări despre o plată?",writeUs:"Scrie-ne"},
+};
+
+const PAY_H2 = {margin:"4px 0 0",fontSize:".8rem",fontWeight:600,color:C.mid,textTransform:"uppercase",letterSpacing:".06em"};
+const PAY_CARD = {background:C.white,border:"1px solid "+C.border,borderRadius:16,padding:"14px 16px"};
+
+function dueInfo(date,u){
+  const d=msToDate(date); if(!d||isNaN(d)) return null;
+  const a=new Date(); a.setHours(0,0,0,0); const x=new Date(d); x.setHours(0,0,0,0);
+  const n=Math.round((x-a)/86400000);
+  if(n<0) return {late:true,txt:u.overdue};
+  return {late:false,txt:n===0?u.today:n===1?u.tomorrow:u.inDays.replace("{n}",n)};
+}
+
+// Nota sul tipo di vendita: frase principale visibile, il resto (supplemento 5%)
+// dentro "Vuoi pagare in altro modo?". Stesse regole di SalestypeNote.
+function SalesNoteB({b,t,u}){
+  if(STATUS_CODE[String(b.bookingstatus)]==="canc") return null;
+  const st=String(b.salestype||b.SalesType||"");
+  if(st==="1"||st==="4"){
+    const m=t.salesAuto||""; const i=m.indexOf(". ");
+    const head=i>0?m.slice(0,i+1):m, rest=i>0?m.slice(i+2):"";
+    return <>
+      <p style={{margin:0,fontSize:".82rem",color:C.mid,lineHeight:1.6}}>{head}</p>
+      {rest&&<details style={{borderTop:"1px solid #EEF0F4",paddingTop:10}}>
+        <summary style={{fontSize:".82rem",fontWeight:600,color:C.navy,cursor:"pointer"}}>{u.otherWay}</summary>
+        <p style={{margin:"8px 0 0",fontSize:".82rem",color:C.mid,lineHeight:1.6}}>{rest}</p>
+      </details>}
+    </>;
+  }
+  if(st==="3"||st==="5") return <p style={{margin:0,fontSize:".82rem",color:C.mid,lineHeight:1.6}}>{t.salesManual}</p>;
+  return null;
+}
+
+function Payments({b,lang,onHelp}){
   const t=T[lang]||T.EN;
+  const u=PAY_UI[lang]||PAY_UI.EN;
   // salestype=2 → hide payments section entirely
   if(String(b.salestype||b.SalesType||"")==="2") return null;
   const hasFee = String(b.Administrationfee||b.administrationfee||"").toLowerCase()==="true";
-  const allPaid2 = String(b.Paymentcompleted).toLowerCase()==="true";
-  const amount2 = (hasFee&&!allPaid2&&b.secondpaymentwithadmfee) ? b.secondpaymentwithadmfee : b.amount2Payment;
-  // Una rata "esiste" se ha importo, data O fattura emessa — stessa logica della
-  // sezione fatture (InvoiceList). Prima si filtrava solo su amount, così una rata
-  // con fattura+data ma importo non valorizzato su Ninox spariva dai pagamenti pur
-  // comparendo tra le fatture (es. "Amount 3 payment" vuoto su prenotazioni a 3 rate).
+  const allPaid = String(b.Paymentcompleted).toLowerCase()==="true";
+  const amount2 = (hasFee&&!allPaid&&b.secondpaymentwithadmfee) ? b.secondpaymentwithadmfee : b.amount2Payment;
+  // Una rata "esiste" se ha importo, data O fattura emessa (stessa logica di InvoiceList).
   // `raw` conserva l'importo grezzo (senza admin fee) per il calcolo del residuo.
   const ps=[
-    {label:t.p1,amount:b.amount1Payment,raw:b.amount1Payment,date:b.date1Payment,inv:b.invoice1},
-    {label:t.p2,amount:amount2,raw:b.amount2Payment,date:b.date2Payment,inv:b.invoice2},
-    {label:t.p3,amount:b.amount3Payment,raw:b.amount3Payment,date:b.date3Payment,inv:b.invoice3},
+    {n:1,label:t.p1,amount:b.amount1Payment,raw:b.amount1Payment,date:b.date1Payment,inv:b.invoice1},
+    {n:2,label:t.p2,amount:amount2,raw:b.amount2Payment,date:b.date2Payment,inv:b.invoice2},
+    {n:3,label:t.p3,amount:b.amount3Payment,raw:b.amount3Payment,date:b.date3Payment,inv:b.invoice3},
   ].filter(p=>p.amount||p.date||p.inv);
-  // Se a una sola rata esistente manca l'importo, ricavalo dal residuo
-  // (Selling Price − somma delle rate note) così non resta vuoto.
+  // Se a una sola rata esistente manca l'importo, ricavalo dal residuo.
   const missing=ps.filter(p=>!p.amount);
   if(missing.length===1){
     const known=ps.reduce((s,p)=>s+(Number(p.raw)||0),0);
     const residual=(Number(b.sellingPrice)||0)-known;
-    if(residual>0) missing[0].amount=residual;
+    if(residual>0){ missing[0].amount=residual; missing[0].raw=residual; }
   }
-  const now=new Date();
+  // 1ª rata sempre pagata; le altre solo con Paymentcompleted=true (regola invariata).
+  ps.forEach((p,i)=>{ p.paid = i===0 ? true : allPaid; });
+  const total=Number(b.sellingPrice)||0;
+  const paidSum=allPaid?total:ps.filter(p=>p.paid).reduce((s,p)=>s+(Number(p.raw)||0),0);
+  const left=Math.max(0,total-paidSum);
+  const pct=total>0?Math.min(100,Math.round(paidSum/total*100)):0;
+  const current=ps.find(p=>!p.paid);
+  const canc=STATUS_CODE[String(b.bookingstatus)]==="canc";
+  const showFee=hasFee&&!allPaid;
 
-  return <Wrap ch={<Grid ch={<>
-    <div className="card" style={{padding:"1.5rem"}}>
-      <SectionLabel icon={<Ico name="bb-price" size={16}/>} ch={t.psum}/>
-      {/* Cancellation statement */}
-      {STATUS_CODE[String(b.bookingstatus)]==="canc"&&t.cancRefund&&
-        <div style={{display:"flex",gap:10,padding:"14px",borderRadius:10,
-          background:"#FEEEEE",border:"1px solid #F5C6C6",marginBottom:"1rem"}}>
-          <Ico name="bb-error" size={18} style={{flexShrink:0,"--bb-ico-line":"#C0392B","--bb-ico-fill":"#FAD4D4"}}/>
-          <p style={{fontSize:".85rem",color:"#C0392B",lineHeight:1.65,margin:0}}>{t.cancRefund}</p>
-        </div>}
-      {/* Total card */}
-      <div style={{background:C.dark,borderRadius:14,padding:"1.5rem",marginBottom:"1.25rem",
-        position:"relative",overflow:"hidden"}}>
-        <div style={{position:"absolute",top:-20,right:-20,width:120,height:120,
-          borderRadius:"50%",background:"rgba(201,69,24,.15)"}}/>
-        <div style={{fontSize:".65rem",color:"rgba(255,255,255,.45)",letterSpacing:".1em",
-          fontWeight:600,marginBottom:4}}>{t.total.toUpperCase()}</div>
-        <div style={{fontSize:"2.4rem",fontWeight:800,color:C.white,lineHeight:1}}>{fmtM(b.sellingPrice, b.sellingPriceForeign)}</div>
-        <div style={{fontSize:".72rem",color:"rgba(255,255,255,.3)",marginTop:6}}>{b.bookingReference}</div>
+  const summary=<div style={{...PAY_CARD,padding:"18px 16px",display:"flex",flexDirection:"column",gap:10}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:12,flexWrap:"wrap"}}>
+      <span style={{fontSize:".85rem",color:C.mid}}>{u.tripTotal}</span>
+      <span style={{fontSize:"1.6rem",fontWeight:700,color:C.navy}}>{fmtM(b.sellingPrice, b.sellingPriceForeign)}</span>
+    </div>
+    {total>0&&ps.length>0&&!canc&&<>
+      <div style={{height:8,borderRadius:4,background:"#E9ECF2",overflow:"hidden"}}>
+        <div style={{width:pct+"%",height:8,background:allPaid?C.success:C.brand,borderRadius:4}}/>
       </div>
-      {/* Payments */}
-      {ps.length>0&&<>
-        <div style={{fontSize:".68rem",fontWeight:600,letterSpacing:".08em",
-          color:C.muted,marginBottom:".875rem"}}>{t.split.toUpperCase()}</div>
-        <div style={{display:"flex",flexDirection:"column",gap:8}}>
-          {ps.map((p,i)=>{
-            // p1 always paid; p2/p3 only when Paymentcompleted=true
-            const allPaid = String(b.Paymentcompleted).toLowerCase()==="true";
-            const isPaid = i===0 ? true : allPaid;
-            return <div key={i} style={{display:"flex",justifyContent:"space-between",
-              alignItems:"center",padding:"14px",
-              background:isPaid?C.successBg:C.bg,borderRadius:12,
-              border:`1px solid ${isPaid?"#A8D5B5":C.border}`}}>
-              <div>
-                <div style={{fontSize:".85rem",fontWeight:600,color:C.dark}}>{p.label}</div>
-                <div style={{fontSize:".72rem",color:C.muted,marginTop:2}}>{fmtDs(p.date,lang)}</div>
-              </div>
-              <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:5,flexShrink:0}}>
-                {p.amount?<div style={{fontWeight:700,color:C.dark,fontSize:".9rem"}}>{fmtM(p.amount)}</div>:null}
-                <StatusBadge ok={isPaid} warn={!isPaid} label={isPaid?t.paid:t.due}/>
-              </div>
-            </div>;
-          })}
+      <div style={{display:"flex",justifyContent:"space-between",gap:12,fontSize:".82rem",flexWrap:"wrap"}}>
+        <span style={{color:C.dark,fontWeight:500}}>{u.paidAmt} {fmtM(paidSum)}</span>
+        {allPaid||left<=0
+          ? <span style={{color:C.success,fontWeight:600}}>{u.allPaid}</span>
+          : <span style={{color:C.mid}}>{u.toPay} {fmtM(left)}</span>}
+      </div>
+    </>}
+    <div style={{fontSize:".72rem",color:C.muted}}>{b.bookingReference}</div>
+  </div>;
+
+  const rate=(p)=>{
+    const isCur=p===current&&!canc;
+    const di=!p.paid&&!canc?dueInfo(p.date,u):null;
+    const circle=p.paid
+      ? <span style={{width:32,height:32,borderRadius:16,background:C.success,flex:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+      : <span style={{width:32,height:32,borderRadius:16,border:"2px solid "+(isCur?C.brand:C.border),boxSizing:"border-box",flex:"none",display:"flex",alignItems:"center",justifyContent:"center",fontSize:".8rem",fontWeight:700,color:isCur?C.orange:C.mid}}>{p.n}</span>;
+    const sub=p.paid
+      ? <span style={{fontSize:".75rem",color:C.mid}}>{u.paidLbl}</span>
+      : <span style={{fontSize:".75rem",color:(isCur||di?.late)?C.orange:C.mid,fontWeight:isCur?600:400}}>
+          {p.date?`${u.dueOn} ${fmtDs(p.date,lang)}`:t.due}{di?" · "+di.txt:""}</span>;
+    return <div key={p.n} style={{...PAY_CARD,border:isCur?"2px solid "+C.brand:PAY_CARD.border,display:"flex",flexDirection:"column",gap:12}}>
+      <div style={{display:"flex",gap:12,alignItems:"center"}}>
+        {circle}
+        <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column"}}>
+          <span style={{fontSize:".92rem",fontWeight:600,color:C.dark}}>{p.label}</span>{sub}
         </div>
-        {/* Admin fee warning */}
-        <AdminFeeNote b={b} t={t} inv2={b.invoice2}/>
-        {/* Salestype payment description */}
-        <SalestypeNote b={b} t={t}/>
-      </>}
-
-    </div>
-
-    <div className="card" style={{padding:"1.5rem"}}>
-      <SectionLabel icon={<Ico name="bb-invoice" size={16}/>} ch={t.inv}/>
-      <div style={{display:"flex",flexDirection:"column",gap:8}}>
-        <InvoiceList b={b} t={t}/>
+        {p.amount?<span style={{fontSize:".92rem",fontWeight:600,color:C.dark,whiteSpace:"nowrap"}}>{fmtM(p.amount)}</span>:null}
       </div>
+      {isCur&&(showFee
+        ? <AdminFeeNote b={b} t={t} inv2={b.invoice2}/>
+        : <SalesNoteB b={b} t={t} u={u}/>)}
+    </div>;
+  };
+
+  const docIcon=<span style={{width:44,height:44,borderRadius:12,background:"#EEF1F7",flex:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={C.navy} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg></span>;
+  const links=[...new Set([b.invoice1,b.invoice2,b.invoice3].filter(Boolean))];
+  const invoices=!links.length
+    ? <div style={{...PAY_CARD,display:"flex",gap:12,alignItems:"center"}}>
+        {docIcon}<span style={{fontSize:".85rem",color:C.mid,lineHeight:1.5}}>{t.invAfterCheckout}</span></div>
+    : links.map((inv,i)=><a key={i} href={inv} target="_blank" rel="noopener noreferrer"
+        style={{...PAY_CARD,display:"flex",gap:12,alignItems:"center",textDecoration:"none"}}>
+        {docIcon}
+        <span style={{flex:1,fontSize:".92rem",fontWeight:600,color:C.dark}}>{links.length>1?`${t.invOne} ${i+1}`:t.invOne}</span>
+        <span style={{fontSize:".82rem",fontWeight:600,color:C.orange,display:"flex",alignItems:"center",gap:4}}>PDF
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+      </a>);
+
+  return <Wrap ch={<div className="bb-pay">
+    <div className="bb-pay-col">
+      {canc&&t.cancRefund&&<div style={{display:"flex",gap:10,padding:"14px",borderRadius:14,background:"#FEEEEE",border:"1px solid #F5C6C6"}}>
+        <Ico name="bb-error" size={18} style={{flexShrink:0,"--bb-ico-line":"#C0392B","--bb-ico-fill":"#FAD4D4"}}/>
+        <p style={{fontSize:".85rem",color:"#C0392B",lineHeight:1.65,margin:0}}>{t.cancRefund}</p>
+      </div>}
+      {summary}
+      {ps.length>0&&<><h2 style={PAY_H2}>{u.rates}</h2>{ps.map(rate)}</>}
     </div>
-  </>}/>}/>;
+    <div className="bb-pay-col">
+      <h2 style={PAY_H2}>{u.invoices}</h2>
+      {invoices}
+      {onHelp&&<div style={{...PAY_CARD,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginTop:8}}>
+        <span style={{fontSize:".88rem",color:C.dark}}>{u.questions}</span>
+        <button onClick={onHelp} style={{height:40,padding:"0 16px",borderRadius:20,border:"1px solid "+C.border,background:C.white,color:C.navy,fontFamily:"inherit",fontSize:".82rem",fontWeight:600,cursor:"pointer",flex:"none"}}>{u.writeUs}</button>
+      </div>}
+    </div>
+  </div>}/>;
 }
 
 /* ─── TOURS ──────────────────────────────────────────── */
@@ -5335,7 +5402,8 @@ export default function App(){
       <div className="fade-up" key={tab}>
         {tab==="overview"&&<Overview b={booking} lang={lang}/>}
         {tab==="flights" &&<Flights  b={booking} lang={lang}/>}
-        {tab==="payments"&&<Payments b={booking} lang={lang}/>}
+        {tab==="payments"&&<Payments b={booking} lang={lang}
+          onHelp={()=>{ if(window.BBChat&&window.BBChat.open) window.BBChat.open(); else setTab("support"); }}/>}
         {tab==="tours"   &&<Tours    b={booking} lang={lang}/>}
         {tab==="shop"    &&<Shop     b={booking} lang={lang} services={services}/>}
         {tab==="support" &&<Support  b={booking} lang={lang}/>}
