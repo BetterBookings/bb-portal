@@ -3584,6 +3584,17 @@ const FAQ_DATA = {
 };
 
 /* ─── SUPPORT TAB ────────────────────────────────────── */
+// Testi della scheda Aiuto (nuova grafica B).
+const HELP_UI = {
+  EN:{chat:"Chat with Bettie",chatSub:"Answers right away, even at night",topics:"Topics",write:"Send a written request",prefilled:"Name, email and booking reference are already filled in.",another:"Send another request"},
+  IT:{chat:"Chatta con Bettie",chatSub:"Risponde subito, anche di notte",topics:"Argomenti",write:"Invia una richiesta scritta",prefilled:"Nome, email e riferimento sono già compilati.",another:"Invia un’altra richiesta"},
+  ES:{chat:"Chatea con Bettie",chatSub:"Responde al momento, incluso de noche",topics:"Temas",write:"Enviar una solicitud por escrito",prefilled:"Nombre, email y referencia ya están rellenados.",another:"Enviar otra solicitud"},
+  FR:{chat:"Discuter avec Bettie",chatSub:"Répond tout de suite, même la nuit",topics:"Sujets",write:"Envoyer une demande écrite",prefilled:"Nom, e-mail et référence sont déjà remplis.",another:"Envoyer une autre demande"},
+  DE:{chat:"Mit Bettie chatten",chatSub:"Antwortet sofort, auch nachts",topics:"Themen",write:"Schriftliche Anfrage senden",prefilled:"Name, E-Mail und Buchungsnummer sind schon ausgefüllt.",another:"Weitere Anfrage senden"},
+  NL:{chat:"Chat met Bettie",chatSub:"Antwoordt direct, ook ’s nachts",topics:"Onderwerpen",write:"Schriftelijk verzoek sturen",prefilled:"Naam, e-mail en boekingsnummer zijn al ingevuld.",another:"Nog een verzoek sturen"},
+  RO:{chat:"Vorbește cu Bettie",chatSub:"Răspunde imediat, chiar și noaptea",topics:"Subiecte",write:"Trimite o cerere scrisă",prefilled:"Numele, emailul și referința sunt deja completate.",another:"Trimite o altă cerere"},
+};
+
 function Support({b,lang}){
   const t = T[lang]||T.EN;
   const [query,setQuery]   = useState("");
@@ -3645,172 +3656,89 @@ function Support({b,lang}){
     fontSize:".85rem",outline:"none",color:C.dark,background:C.white,
   };
 
-  return <Wrap ch={<>
-    {/* Hero text */}
-    <div style={{marginBottom:"1.75rem"}}>
-      <h2 style={{fontSize:"1.4rem",fontWeight:700,color:C.dark,marginBottom:6}}>{t.helpTitle}</h2>
-      <p style={{fontSize:".88rem",color:C.mid}}>{t.helpLead}</p>
+  const hu = HELP_UI[lang]||HELP_UI.EN;
+  const [wOpen,setWOpen] = useState(false);
+  const H2 = {margin:"10px 0 0",fontSize:".8rem",fontWeight:600,color:C.mid,textTransform:"uppercase",letterSpacing:".06em"};
+  const CARD = {background:C.white,border:"1px solid "+C.border,borderRadius:16};
+  const chip = on => ({height:40,padding:"0 14px",borderRadius:20,border:"1px solid "+(on?C.peachBorder:C.border),background:on?C.orangeLight:C.white,color:on?C.orange:C.navy,fontFamily:"inherit",fontSize:".8rem",fontWeight:on?600:500,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6});
+  const chan = {height:48,borderRadius:14,background:C.white,border:"1px solid "+C.border,color:C.navy,fontSize:".88rem",fontWeight:600,display:"flex",alignItems:"center",justifyContent:"center",gap:8,textDecoration:"none"};
+
+  return <Wrap ch={<div style={{maxWidth:720,margin:"0 auto",textAlign:"left",display:"flex",flexDirection:"column",gap:12}}>
+    <button onClick={()=>{ if(window.BBChat&&window.BBChat.open) window.BBChat.open(); }}
+      style={{background:C.orange,color:"#fff",border:"none",borderRadius:16,padding:16,display:"flex",gap:12,alignItems:"center",cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+      <span style={{width:44,height:44,borderRadius:22,background:"rgba(255,255,255,.18)",flex:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+      <span style={{flex:1,display:"flex",flexDirection:"column"}}>
+        <span style={{fontSize:".95rem",fontWeight:600}}>{hu.chat}</span>
+        <span style={{fontSize:".75rem",color:"#FFE3D9"}}>{hu.chatSub}</span></span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+
+    <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:8}}>
+      <a href="https://wa.me/447868261509" target="_blank" rel="noopener noreferrer" style={chan}><Ico name="bb-whatsapp" size={18}/>WhatsApp</a>
+      <a href="mailto:hello@better-bookings.com" style={chan}><Ico name="bb-email" size={18}/>Email</a>
     </div>
 
-    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,320px),1fr))",gap:"1.25rem"}}>
+    <label style={{display:"flex",alignItems:"center",gap:8,height:48,background:C.white,border:"1px solid "+C.border,borderRadius:24,padding:"0 16px",marginTop:8}}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.mid} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" value={query} aria-label={t.searchPh} placeholder={t.searchPh}
+        onChange={e=>{setQuery(e.target.value);setShowAll(true);setOpenIdx(null);}}
+        style={{flex:1,minWidth:0,border:"none",outline:"none",fontFamily:"inherit",fontSize:".88rem",color:C.dark,background:"transparent"}}/>
+    </label>
 
-      {/* ── LEFT: FAQ ───────────────────────────────────── */}
-      <div>
-        {/* Search */}
-        <div style={{display:"flex",gap:8,marginBottom:"1.25rem"}}>
-          <input value={query} onChange={e=>{setQuery(e.target.value);setShowAll(true);setOpenIdx(null);}}
-            placeholder={t.searchPh} style={{...inp,flex:1}}/>
-          <button className="btn-orange" style={{padding:"10px 18px",borderRadius:9,whiteSpace:"nowrap"}}>
-            {t.searchBtn}
-          </button>
-        </div>
-
-        {/* Categories */}
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(100px,1fr))",gap:8,marginBottom:"1.25rem"}}>
-          {cats.map(c=>(
-            <button key={c.id} onClick={()=>{setActiveCat(activeCat===c.id?"":c.id);setShowAll(true);setOpenIdx(null);}} style={{
-              display:"flex",alignItems:"center",gap:7,padding:"9px 10px",
-              borderRadius:10,border:`1.5px solid ${activeCat===c.id?C.orange:C.border}`,
-              background:activeCat===c.id?C.orangeLight:C.white,
-              cursor:"pointer",fontFamily:"'Poppins',sans-serif",fontSize:".75rem",
-              fontWeight:activeCat===c.id?700:500,
-              color:activeCat===c.id?C.orange:C.charcoal,transition:"all .15s",
-            }}>
-              <span style={{fontSize:14}}>{c.icon}</span>
-              <span style={{lineHeight:1.3}}>{c.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* FAQ list */}
-        <div style={{marginBottom:"1rem"}}>
-          <div style={{fontSize:".68rem",fontWeight:700,letterSpacing:".08em",
-            color:C.muted,marginBottom:".875rem"}}>{t.faqTitle?.toUpperCase()}</div>
-
-          {visible.length===0
-            ?<div style={{padding:"14px",background:C.bg,borderRadius:10,
-                border:`1px dashed ${C.border}`,fontSize:".85rem",color:C.mid}}>
-              {t.noResults}
-             </div>
-            :visible.map((f,i)=>(
-              <div key={i} className="card" style={{marginBottom:8,overflow:"visible"}}>
-                <button onClick={()=>setOpenIdx(openIdx===i?null:i)} style={{
-                  width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",
-                  padding:"13px 16px",border:"none",background:"none",cursor:"pointer",
-                  fontFamily:"'Poppins',sans-serif",fontSize:".87rem",fontWeight:600,
-                  color:C.dark,textAlign:"left",gap:8,
-                }}>
-                  <span>{f.q}</span>
-                  <span style={{fontSize:".7rem",color:C.muted,flexShrink:0,
-                    transition:"transform .2s",
-                    transform:openIdx===i?"rotate(180deg)":"rotate(0deg)"}}>▾</span>
-                </button>
-                {openIdx===i&&<div style={{padding:"0 16px 14px",fontSize:".84rem",
-                  color:C.mid,lineHeight:1.7,borderTop:`1px solid ${C.border}`}}>
-                  <div style={{paddingTop:10}}>{f.a}</div>
-                </div>}
-              </div>
-            ))
-          }
-
-          {/* Show more / less */}
-          {!query&&!activeCat&&filtered.length>MAX&&(
-            <button onClick={()=>setShowAll(s=>!s)} style={{
-              width:"100%",padding:"10px",borderRadius:9,marginTop:4,
-              border:`1px solid ${C.border}`,background:C.white,
-              fontFamily:"'Poppins',sans-serif",fontSize:".82rem",
-              fontWeight:600,color:C.mid,cursor:"pointer",
-            }}>
-              {showAll
-                ? t.showLess
-                : (t.showAll||"Show all").replace("{n}", filtered.length-MAX)}
-            </button>
-          )}
-        </div>
-
-        {/* Quick contact channels */}
-        <div style={{padding:"14px",background:C.bg,borderRadius:12,
-          border:`1px solid ${C.border}`,fontSize:".82rem"}}>
-          <div style={{fontWeight:600,color:C.dark,marginBottom:8}}>
-            {t.channels}
-          </div>
-          <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
-            {[
-              {icon:<Ico name="bb-chat" size={16}/>,label:`Chat (${lang})`,onClick:(e)=>{e.preventDefault(); if(window.BBChat&&window.BBChat.open) window.BBChat.open();}},
-              {icon:<Ico name="bb-whatsapp" size={16}/>,label:"WhatsApp",href:"https://wa.me/447868261509"},
-              {icon:<Ico name="bb-email" size={16}/>,label:"Email",href:"mailto:hello@better-bookings.com"},
-            ].map((ch,i)=>(
-              <a key={i} href={ch.href||"#"} onClick={ch.onClick}
-                target={ch.onClick?undefined:"_blank"} rel="noopener noreferrer" style={{
-                display:"inline-flex",alignItems:"center",gap:6,
-                padding:"7px 12px",borderRadius:50,
-                border:`1px solid ${C.border}`,background:C.white,
-                fontSize:".78rem",fontWeight:500,color:C.charcoal,textDecoration:"none",
-                cursor:ch.onClick?"pointer":undefined,
-              }}>
-                <span>{ch.icon}</span>{ch.label}
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── RIGHT: Contact Form ──────────────────────────── */}
-      <div className="card" style={{padding:"1.5rem"}}>
-        <SectionLabel icon={<Ico name="bb-email" size={16}/>} ch={t.formTitle}/>
-
-        {formSent
-          ?<div style={{padding:"2rem",textAlign:"center"}}>
-            <div style={{marginBottom:12}}><Ico name="bb-check" size={40} style={{"--bb-ico-line":C.success,"--bb-ico-fill":C.successBg}}/></div>
-            <p style={{fontWeight:600,color:C.dark,marginBottom:6}}>{t.formOk}</p>
-            <button onClick={()=>setFormSent(false)} className="btn-outline"
-              style={{marginTop:12,borderRadius:50}}>← Torna</button>
-           </div>
-          :<form onSubmit={handleSubmit}>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:10,marginBottom:10}}>
-              <div>
-                <div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formName}</div>
-                <input style={inp} required value={form.name}
-                  onChange={e=>setForm(f=>({...f,name:e.target.value}))}/>
-              </div>
-              <div>
-                <div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formEmail}</div>
-                <input style={inp} type="email" required value={form.email}
-                  onChange={e=>setForm(f=>({...f,email:e.target.value}))}/>
-              </div>
-            </div>
-            <div style={{marginBottom:10}}>
-              <div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formBooking}</div>
-              <input style={inp} value={form.booking}
-                onChange={e=>setForm(f=>({...f,booking:e.target.value}))}/>
-            </div>
-            <div style={{marginBottom:10}}>
-              <div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formTopic}</div>
-              <select style={{...inp}} value={form.topic}
-                onChange={e=>setForm(f=>({...f,topic:e.target.value}))}>
-                {topics.map(tp=><option key={tp.v} value={tp.v}>{tp.l}</option>)}
-              </select>
-            </div>
-            <div style={{marginBottom:16}}>
-              <div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formMsg}</div>
-              <textarea style={{...inp,minHeight:130,resize:"vertical"}}
-                required placeholder={t.formMsgPh} value={form.msg}
-                onChange={e=>setForm(f=>({...f,msg:e.target.value}))}/>
-            </div>
-            <button type="submit" disabled={sending} className="btn-orange"
-              style={{width:"100%",justifyContent:"center",padding:"12px",fontSize:".9rem",
-                fontWeight:700,opacity:sending?.6:1}}>
-              {sending
-                ?<><span style={{width:16,height:16,border:"2px solid rgba(255,255,255,.4)",
-                    borderTopColor:"#fff",borderRadius:"50%",display:"inline-block",
-                    animation:"spin .7s linear infinite"}}/> …</>
-                : t.formSend}
-            </button>
-          </form>
-        }
-      </div>
+    <h2 style={H2}>{hu.topics}</h2>
+    <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+      {cats.map(c=><button key={c.id} style={chip(activeCat===c.id)}
+        onClick={()=>{setActiveCat(activeCat===c.id?"":c.id);setShowAll(true);setOpenIdx(null);}}>{c.label}</button>)}
     </div>
-  </>}/>;
+
+    <h2 style={H2}>{t.faqTitle}</h2>
+    {visible.length===0
+      ? <div style={{...CARD,padding:"14px 16px",fontSize:".85rem",color:C.mid}}>{t.noResults}</div>
+      : <div style={{...CARD,padding:"0 16px"}}>{visible.map((f,i)=>
+          <div key={i} style={{borderBottom:i<visible.length-1?"1px solid #EEF0F4":"none"}}>
+            <button onClick={()=>setOpenIdx(openIdx===i?null:i)} aria-expanded={openIdx===i}
+              style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,padding:"14px 0",border:"none",background:"none",cursor:"pointer",fontFamily:"inherit",fontSize:".88rem",fontWeight:600,color:C.dark,textAlign:"left"}}>
+              <span>{f.q}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={C.mid} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flex:"none",transition:"transform .2s",transform:openIdx===i?"rotate(180deg)":"none"}}><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            {openIdx===i&&<div style={{padding:"0 0 14px",fontSize:".84rem",color:C.mid,lineHeight:1.7}}>{f.a}</div>}
+          </div>)}</div>}
+    {!query&&!activeCat&&filtered.length>MAX&&
+      <button onClick={()=>setShowAll(s=>!s)} style={{alignSelf:"center",border:"none",background:"none",cursor:"pointer",fontFamily:"inherit",fontSize:".88rem",fontWeight:600,color:C.orange,padding:"6px 10px"}}>
+        {showAll?t.showLess:(t.showAll||"Show all").replace("{n}", filtered.length-MAX)}</button>}
+
+    <details open={wOpen} onToggle={e=>setWOpen(e.currentTarget.open)} style={{...CARD,padding:"14px 16px",marginTop:8}}>
+      <summary style={{fontSize:".95rem",fontWeight:600,color:C.navy,cursor:"pointer"}}>{hu.write}</summary>
+      {formSent
+        ? <div style={{padding:"1.25rem 0 .5rem",textAlign:"center"}}>
+            <div style={{marginBottom:10}}><Ico name="bb-check" size={36} style={{"--bb-ico-line":C.success,"--bb-ico-fill":C.successBg}}/></div>
+            <p style={{fontWeight:600,color:C.dark,margin:"0 0 12px"}}>{t.formOk}</p>
+            <button onClick={()=>setFormSent(false)} style={{height:40,padding:"0 16px",borderRadius:20,border:"1px solid "+C.border,background:C.white,color:C.navy,fontFamily:"inherit",fontSize:".82rem",fontWeight:600,cursor:"pointer"}}>{hu.another}</button>
+          </div>
+        : <form onSubmit={handleSubmit} style={{marginTop:10}}>
+            <p style={{margin:"0 0 12px",fontSize:".8rem",color:C.mid}}>{hu.prefilled}</p>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:10,marginBottom:10}}>
+              <label><div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formName}</div>
+                <input style={inp} required value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/></label>
+              <label><div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formEmail}</div>
+                <input style={inp} type="email" required value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))}/></label>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:10,marginBottom:10}}>
+              <label><div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formBooking}</div>
+                <input style={inp} value={form.booking} onChange={e=>setForm(f=>({...f,booking:e.target.value}))}/></label>
+              <label><div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formTopic}</div>
+                <select style={inp} value={form.topic} onChange={e=>setForm(f=>({...f,topic:e.target.value}))}>
+                  {topics.map(tp=><option key={tp.v} value={tp.v}>{tp.l}</option>)}</select></label>
+            </div>
+            <label style={{display:"block",marginBottom:14}}><div style={{fontSize:".72rem",color:C.muted,marginBottom:4}}>{t.formMsg}</div>
+              <textarea style={{...inp,minHeight:130,resize:"vertical"}} required placeholder={t.formMsgPh} value={form.msg}
+                onChange={e=>setForm(f=>({...f,msg:e.target.value}))}/></label>
+            <button type="submit" disabled={sending} style={{width:"100%",height:48,borderRadius:24,border:"none",background:C.orange,color:"#fff",fontFamily:"inherit",fontSize:".9rem",fontWeight:600,cursor:sending?"default":"pointer",opacity:sending?.6:1}}>
+              {sending?"…":t.formSend}</button>
+          </form>}
+    </details>
+  </div>}/>;
 }
 
 
@@ -5481,57 +5409,49 @@ function Shop({b,lang,services}){
 
   if(!services||!services.length) return null;
 
-  return <div style={{maxWidth:1100,margin:"0 auto",padding:"1.5rem 1.25rem"}}>
+  const arrow=<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>;
+  const round={width:44,height:44,borderRadius:22,background:C.orange,border:"none",flex:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",textDecoration:"none"};
+  return <Wrap ch={<div style={{maxWidth:960,margin:"0 auto",textAlign:"left",display:"flex",flexDirection:"column",gap:12}}>
     {isPreview&&<div style={{background:"#fff7e6",border:"1px solid #ffd591",color:"#874d00",
-      borderRadius:10,padding:"8px 12px",fontSize:13,marginBottom:14,fontWeight:600,
+      borderRadius:12,padding:"8px 12px",fontSize:13,fontWeight:600,
       display:"flex",alignItems:"center",gap:7}}>
       <Ico name="bb-eye" size={15} style={{"--bb-ico-line":"#874d00","--bb-ico-fill":"#ffe3ad"}}/> {t.shopPreview}
     </div>}
-    <p style={{color:"#5b6470",fontSize:15,margin:"0 0 18px"}}>{t.shopIntro}</p>
-    <div style={{display:"flex",flexWrap:"wrap",gap:16}}>
+    <p style={{color:C.mid,fontSize:".88rem",margin:"0 2px"}}>{t.shopIntro}</p>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,400px),1fr))",gap:12}}>
       {services.map(card=>{
         const st = status[card.id];
-        return <div key={card.id} style={{flex:"1 1 320px",minWidth:280,maxWidth:520,
-          background:"#fff",border:"1px solid #e6e9ee",borderRadius:14,padding:"18px 20px",
-          boxShadow:"0 1px 3px rgba(0,0,0,.04)",display:"flex",flexDirection:"column"}}>
-          <div style={{marginBottom:10}}>
-            {String(card.icon||"").startsWith("bb-")
-              ? <Ico name={card.icon} size={30}/>
-              : <span style={{fontSize:30,lineHeight:1}}>{card.icon}</span>}
+        const title=pick(card.title);
+        let action;
+        if(card.type==="affiliate")
+          action=<a href={pick(card.url)||"#"} target="_blank" rel="noopener noreferrer" aria-label={`${t.shopOpen}: ${title}`} style={round}>{arrow}</a>;
+        else if(card.live){
+          const lbl=card.live==="baggage"?(BF[lang]||BF.EN).open:card.live==="transfer"?(TF[lang]||TF.EN).open:(CF[lang]||CF.EN).open;
+          action=<button onClick={()=>setFlow(card.live)} aria-label={lbl} title={lbl} style={round}>{arrow}</button>;
+        }
+        else if(st==="sent")
+          action=<span style={{flex:"none",fontSize:".75rem",fontWeight:600,color:C.success,background:"#E8F6EE",padding:"6px 10px",borderRadius:12}}>{t.shopSent}</span>;
+        else
+          action=<button onClick={()=>submit(card).catch(()=>{})} disabled={st==="sending"}
+            style={{flex:"none",height:40,padding:"0 16px",borderRadius:20,border:"none",background:st==="error"?C.danger:C.orange,color:"#fff",fontFamily:"inherit",fontSize:".82rem",fontWeight:600,cursor:st==="sending"?"default":"pointer",opacity:st==="sending"?.7:1}}>
+            {st==="sending"?t.shopSending:t.shopRequest}</button>;
+        return <div key={card.id} style={{background:C.white,border:"1px solid "+C.border,borderRadius:16,padding:"14px 16px",display:"flex",gap:12,alignItems:"center"}}>
+          <span style={{width:44,height:44,borderRadius:12,background:C.orangeLight,flex:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
+            {String(card.icon||"").startsWith("bb-")?<Ico name={card.icon} size={24}/>:<span style={{fontSize:22,lineHeight:1}}>{card.icon}</span>}
+          </span>
+          <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:2}}>
+            <span style={{fontSize:".92rem",fontWeight:600,color:C.dark}}>{title}</span>
+            <span style={{fontSize:".75rem",color:C.mid,lineHeight:1.5}}>{pick(card.subtitle)}</span>
+            {st==="error"&&<span style={{fontSize:".72rem",color:C.danger}}>{t.shopErr}</span>}
           </div>
-          <div style={{fontSize:17,fontWeight:700,color:"#1f2730",marginBottom:6}}>{pick(card.title)}</div>
-          <div style={{fontSize:14,color:"#5b6470",flex:1,marginBottom:16}}>{pick(card.subtitle)}</div>
-          {(()=>{
-            const sentBox=<div style={{textAlign:"center",color:"#13794a",fontWeight:600,padding:"10px 16px",
-              background:"#e8f6ef",borderRadius:10,fontSize:14}}>{t.shopSent}</div>;
-            const reqBtn=<button onClick={()=>submit(card)} disabled={st==="sending"}
-                style={{background:st==="error"?"#c0392b":"#F15A29",color:"#fff",border:"none",
-                  padding:"10px 16px",borderRadius:10,fontWeight:600,fontSize:14,
-                  cursor:st==="sending"?"default":"pointer",opacity:st==="sending"?.7:1}}>
-                {st==="sending"?t.shopSending:st==="error"?t.shopErr:t.shopRequest}
-              </button>;
-            if(card.type==="affiliate")
-              return <a href={pick(card.url)||"#"} target="_blank" rel="noopener noreferrer"
-                style={{display:"inline-block",textAlign:"center",background:"#F15A29",color:"#fff",
-                  textDecoration:"none",padding:"10px 16px",borderRadius:10,fontWeight:600,fontSize:14,
-                  display:"inline-flex",alignItems:"center",justifyContent:"center",gap:6}}>
-                {t.shopOpen} <Ico name="bb-external" size={14} light/>
-              </a>;
-            if(card.live)
-              return <button onClick={()=>setFlow(card.live)} style={{background:"#F15A29",color:"#fff",border:"none",
-                  padding:"10px 16px",borderRadius:10,fontWeight:600,fontSize:14,cursor:"pointer",
-                  display:"inline-flex",alignItems:"center",justifyContent:"center",gap:6}}>
-                  <Ico name="bb-search" size={14} light/> {card.live==="baggage"?(BF[lang]||BF.EN).open:card.live==="transfer"?(TF[lang]||TF.EN).open:(CF[lang]||CF.EN).open}
-                </button>;
-            return st==="sent"?sentBox:reqBtn;
-          })()}
+          {action}
         </div>;
       })}
     </div>
     {flow==="carrental"&&<CarRentalFlow b={b} lang={lang} onClose={()=>setFlow(null)}/>}
     {flow==="baggage"&&<BaggageFlow b={b} lang={lang} onClose={()=>setFlow(null)}/>}
     {flow==="transfer"&&<TransferFlow b={b} lang={lang} onClose={()=>setFlow(null)}/>}
-  </div>;
+  </div>}/>;
 }
 
 export default function App(){
