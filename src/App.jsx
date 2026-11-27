@@ -9,6 +9,7 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { IconSprite, Ico } from "./icons.jsx";
+import { FL_LANG, ADD_BAGGAGE_T, getManageUrl, parsePassengers } from "./flightData.js";
 
 /* ─── PALETTE ────────────────────────────────────────── */
 // Brand Better Bookings (redesign B, 27/11/2026): navy #172B57 + arancione #F15A29.
@@ -2468,7 +2469,234 @@ function FCard({title,from,to,dep,arr,dur,stop,airline,alImg,pnr,b,lang,first}){
   </div>;
 }
 
-function Flights({b,lang}){
+/* ─── VOLI (grafica B): ex pagina one.com Flight_booking_detail.html ─── */
+const FL_CODE = {EN:4,IT:2,ES:3,NL:5,FR:6,DE:7};
+const FL_UI = {
+  EN:{copy:"Copy",copied:"Copied",checkin:"Online check-in",howTo:"How to check in",bagsIncl:"Baggage included"},
+  IT:{copy:"Copia",copied:"Copiato",checkin:"Check-in online",howTo:"Come fare il check-in",bagsIncl:"Bagagli inclusi"},
+  ES:{copy:"Copiar",copied:"Copiado",checkin:"Check-in online",howTo:"Cómo hacer el check-in",bagsIncl:"Equipaje incluido"},
+  FR:{copy:"Copier",copied:"Copié",checkin:"Enregistrement en ligne",howTo:"Comment s’enregistrer",bagsIncl:"Bagages inclus"},
+  DE:{copy:"Kopieren",copied:"Kopiert",checkin:"Online Check-in",howTo:"So funktioniert der Check-in",bagsIncl:"Inklusive Gepäck"},
+  NL:{copy:"Kopiëren",copied:"Gekopieerd",checkin:"Online inchecken",howTo:"Zo check je in",bagsIncl:"Inbegrepen bagage"},
+  RO:{copy:"Copiază",copied:"Copiat",checkin:"Check-in online",howTo:"Cum faci check-in",bagsIncl:"Bagaje incluse"},
+};
+const FL_LOC = {IT:"it-IT",ES:"es-ES",FR:"fr-FR",DE:"de-DE",NL:"nl-NL",RO:"ro-RO",EN:"en-GB"};
+const flD = v => { if(v==null||v==="") return null; const n=(typeof v==="string"&&/^\d+$/.test(v))?Number(v):v; const d=new Date(n); return isNaN(d)?null:d; };
+// Orari del volo = ora italiana fissa per tutti (come in Be-Scape), mai il fuso del telefono.
+function flRome(v){ const d=flD(v); if(!d) return null; const o={}; for(const p of new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d)) if(p.type!=="literal") o[p.type]=p.value; if(o.hour==="24") o.hour="00"; return {y:+o.year,m:+o.month,d:+o.day,hh:o.hour,mm:o.minute}; }
+const flTime = v => { const p=flRome(v); return p?`${p.hh}:${p.mm}`:"–"; };
+const flDay = (v,lang) => { const d=flD(v); return d?d.toLocaleDateString(FL_LOC[lang]||"en-GB",{timeZone:"Europe/Rome",weekday:"short",day:"numeric",month:"short",year:"numeric"}):""; };
+const flDayDiff = (a,b) => { const x=flRome(a),y=flRome(b); if(!x||!y) return 0; return Math.round((Date.UTC(y.y,y.m-1,y.d)-Date.UTC(x.y,x.m-1,x.d))/86400000); };
+const flDur = v => { if(v==null||v==="") return null; const n=Number(v); if(isNaN(n)||n<=0) return null; const m=Math.round(n/60000); if(m<=0||m>1440) return null; return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m"; };
+const flHasStop = v => { if(!v&&v!==0) return false; const n=parseInt(v,10); if(!isNaN(n)) return n>0; return Boolean(v); };
+const flAP = s => { if(!s) return null; const p=String(s).trim().split(" "); return {code:p[0]||"",name:p.slice(1).join(" ")}; };
+const flLogo = url => { try{ return url?"https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url="+encodeURIComponent(new URL(url).origin)+"&size=64":null; }catch(e){ return null; } };
+const FL_CARD = {background:C.white,border:"1px solid "+C.border,borderRadius:16};
+const FL_H2 = {margin:"4px 0 0",fontSize:".8rem",fontWeight:600,color:C.mid,textTransform:"uppercase",letterSpacing:".06em"};
+
+function CopyBtn({text,u}){
+  const [ok,setOk]=useState(false);
+  return <button onClick={()=>{ try{ navigator.clipboard.writeText(text).then(()=>{ setOk(true); setTimeout(()=>setOk(false),1500); }); }catch(e){} }}
+    style={{height:36,padding:"0 14px",borderRadius:18,border:"1px solid "+C.border,background:C.white,fontFamily:"inherit",fontSize:".78rem",fontWeight:600,color:ok?C.success:C.navy,cursor:"pointer",flex:"none"}}>
+    {ok?u.copied:u.copy}</button>;
+}
+
+function PlaneIco({size=18,color=C.brand}){
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 16l20-6-3-3-7 2-5-5-2 1 3 6-4 1-2-2-1 1z"/></svg>;
+}
+
+function AirlineLogo({name,url}){
+  const [src,setSrc]=useState(flLogo(url));
+  const box={width:40,height:40,borderRadius:12,background:"#F3F5F9",flex:"none",display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden"};
+  if(!src) return <span style={box}><PlaneIco/></span>;
+  return <span style={box}><img src={src} alt={name} style={{width:28,height:28,objectFit:"contain"}} onError={()=>{
+    let alt=null; try{ alt="https://icons.duckduckgo.com/ip3/"+new URL(url).hostname.replace("www.","")+".ico"; }catch(e){}
+    setSrc(s=>s!==alt?alt:null); }}/></span>;
+}
+
+// Compagnia + check-in self-service (stessi passaggi e campi della vecchia pagina).
+function AirlineCheckin({name,pnr,ft,u}){
+  if(!name) return null;
+  const url=getManageUrl(name);
+  return <div style={{display:"flex",flexDirection:"column",gap:10}}>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      <AirlineLogo name={name} url={url}/>
+      <div style={{flex:1,minWidth:0,fontSize:".85rem",color:C.mid}}>{ft.lblOperatedBy} <strong style={{color:C.dark}}>{name}</strong></div>
+    </div>
+    {url&&<a href={url} target="_blank" rel="noopener noreferrer" style={{height:44,borderRadius:22,background:C.orange,color:"#fff",fontSize:".88rem",fontWeight:600,display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>{u.checkin}</a>}
+    <details style={{borderTop:"1px solid #EEF0F4",paddingTop:10}}>
+      <summary style={{fontSize:".85rem",fontWeight:600,color:C.navy,cursor:"pointer"}}>{u.howTo}</summary>
+      <div style={{display:"flex",flexDirection:"column",gap:10,marginTop:10,fontSize:".82rem",color:C.mid,lineHeight:1.6}}>
+        <div>{ft.lblCheckinIntro}</div>
+        <div style={{display:"flex",gap:10}}><span style={{width:22,height:22,borderRadius:11,background:C.navy,color:"#fff",fontSize:".72rem",fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",flex:"none"}}>1</span>
+          <span>{url?<>{ft.lblCheckinStep1_withUrl} <a href={url} target="_blank" rel="noopener noreferrer" style={{color:C.orange,fontWeight:600}}>{name}</a>.</>:`${ft.lblCheckinStep1_noUrl} ${name}.`}</span></div>
+        <div style={{display:"flex",gap:10}}><span style={{width:22,height:22,borderRadius:11,background:C.navy,color:"#fff",fontSize:".72rem",fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",flex:"none"}}>2</span>
+          <span>{ft.lblCheckinStep2}</span></div>
+        {pnr&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"10px 12px",background:C.bg,borderRadius:12}}>
+          <div style={{minWidth:0}}><div style={{fontSize:".72rem"}}>{ft.lblAirlineRef}</div><div style={{fontWeight:700,color:C.dark,letterSpacing:".04em"}}>{pnr}</div></div>
+          <CopyBtn text={pnr} u={u}/></div>}
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"10px 12px",background:C.bg,borderRadius:12}}>
+          <div style={{minWidth:0}}><div style={{fontSize:".72rem"}}>{ft.lblEmailField}</div><div style={{fontWeight:600,color:C.dark,overflowWrap:"anywhere"}}>info@better-bookings.com</div></div>
+          <CopyBtn text="info@better-bookings.com" u={u}/></div>
+        <div style={{padding:"10px 12px",background:C.orangeLight,borderRadius:12,color:"#7A3A12"}}>{ft.lblContactAlert}</div>
+      </div>
+    </details>
+  </div>;
+}
+
+function FlightLeg({label,depV,arrV,dep,arr,durV,stopV,airlines,status,ft,u,lang}){
+  const stop=flHasStop(stopV);
+  const stopName=stop&&isNaN(parseInt(stopV,10))?String(stopV):"";
+  const dur=flDur(durV);
+  const plus=depV&&arrV?flDayDiff(depV,arrV):0;
+  const end={fontSize:".72rem",color:C.mid,maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"};
+  return <div style={{...FL_CARD,overflow:"hidden"}}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,padding:"12px 16px",background:"#F8F9FC",borderBottom:"1px solid #EEF0F4"}}>
+      <span style={{fontSize:".82rem",fontWeight:600,color:C.navy}}>{label}{depV?" · "+flDay(depV,lang):""}</span>
+      {status&&<span style={{fontSize:".72rem",fontWeight:600,background:status.bg,color:status.color,padding:"3px 10px",borderRadius:10,whiteSpace:"nowrap"}}>{status.label}</span>}
+    </div>
+    <div style={{padding:16,display:"flex",alignItems:"center",gap:12}}>
+      <div style={{display:"flex",flexDirection:"column",minWidth:0,flex:"0 1 34%"}}>
+        <span style={{fontSize:"1.6rem",fontWeight:700,color:C.dark,lineHeight:1.1}}>{flTime(depV)}</span>
+        <span style={{fontSize:".88rem",fontWeight:600,color:C.dark}}>{dep?.code||"–"}</span>
+        {dep?.name&&<span style={end} title={dep.name}>{dep.name}</span>}
+      </div>
+      <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:4,minWidth:60}}>
+        {dur&&<span style={{fontSize:".72rem",color:C.mid}}>{dur}</span>}
+        <div style={{width:"100%",height:2,background:"#D5DBE6",position:"relative"}}>
+          {stop&&<div style={{position:"absolute",left:"50%",top:-4,width:10,height:10,marginLeft:-5,borderRadius:5,background:"#fff",border:"2px solid "+C.navy,boxSizing:"border-box"}}/>}
+          <div style={{position:"absolute",right:-2,top:-4,width:10,height:10,borderRadius:5,background:C.brand}}/>
+        </div>
+        <span style={{fontSize:".72rem",color:C.mid,textAlign:"center"}}>{stop?ft.lblStop+(stopName?" · "+stopName:""):ft.lblDirect}</span>
+      </div>
+      <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",minWidth:0,flex:"0 1 34%",textAlign:"right"}}>
+        <span style={{fontSize:"1.6rem",fontWeight:700,color:C.dark,lineHeight:1.1}}>{flTime(arrV)}{plus>0&&<sup style={{fontSize:".7rem",color:C.orange,marginLeft:2}}>+{plus}</sup>}</span>
+        <span style={{fontSize:".88rem",fontWeight:600,color:C.dark}}>{arr?.code||"–"}</span>
+        {arr?.name&&<span style={end} title={arr.name}>{arr.name}</span>}
+      </div>
+    </div>
+    {airlines.some(a=>a.name)&&<div style={{padding:"0 16px 16px",display:"flex",flexDirection:"column",gap:16}}>
+      {airlines.filter(a=>a.name).map((a,i)=><AirlineCheckin key={i} name={a.name} pnr={a.pnr} ft={ft} u={u}/>)}
+    </div>}
+  </div>;
+}
+
+function BagRows({b,ft}){
+  const BL=ft.bagLabels;
+  const norm=(v,def)=>{ if(v===true||String(v).toLowerCase()==="true") return def; if(!v||String(v).toLowerCase()==="false") return null; return String(v); };
+  const rows=[
+    {v:b.PersBag,q:b.PersBegQty,def:BL.personal,no:BL.noPersonal,size:"40 × 30 × 20 cm · Max 8 kg",d:"M7 7h10v13H7zM10 7V4h4v3"},
+    {v:b.CabBag,q:b.CabBagQty,def:BL.cabin,no:BL.noCabin,size:"55 × 40 × 20 cm · Max 10 kg",d:"M6 7h12v13H6zM9 7V4h6v3M9 20v1M15 20v1"},
+    {v:b.ChkBag,q:b.ChkBagQty,def:BL.checked,no:BL.noChecked,size:"158 cm (L+H+D) · Max 20 kg",d:"M5 6h14v14H5zM9 6V3h6v3M8 20v1.5M16 20v1.5M9 10v6M15 10v6"},
+  ];
+  return <div style={{display:"flex",flexDirection:"column",gap:12}}>{rows.map((r,i)=>{
+    const lbl=norm(r.v,r.def); const inc=lbl!==null;
+    const q=(r.q!==null&&r.q!==undefined&&r.q!=="")?r.q:"";
+    return <div key={i} style={{display:"flex",gap:12,alignItems:"center"}}>
+      <span style={{width:36,height:36,borderRadius:10,background:inc?"#EEF1F7":"#F5F6F9",flex:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={inc?C.navy:"#A9B0BE"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={r.d}/></svg></span>
+      <div style={{display:"flex",flexDirection:"column",minWidth:0}}>
+        <span style={{fontSize:".88rem",fontWeight:inc?600:400,color:inc?C.dark:C.muted}}>{inc?(q!==""?`${q} x ${lbl}`:lbl):r.no}</span>
+        {inc&&<span style={{fontSize:".72rem",color:C.mid}}>{r.size}</span>}
+      </div>
+    </div>;
+  })}</div>;
+}
+
+function FlightsB({b,lang,fs,onAddBaggage}){
+  const ft=FL_LANG[FL_CODE[lang]||4]||FL_LANG[4];
+  const u=FL_UI[lang]||FL_UI.EN;
+  const ab=ADD_BAGGAGE_T[FL_CODE[lang]||4]||ADD_BAGGAGE_T[4];
+  const strip=s=>String(s||"").replace(/^✈\s*/,"");
+  const isRound=!!b.Roundtrip, isOne=!!b.Oneway, isMulti=!!b.Multicity;
+  const dep1=flAP(b.DepartureAirport), arr1=flAP(b.ArrivalAirport);
+  let dep2=isRound?arr1:flAP(b.DepartureAirport2), arr2=isRound?dep1:flAP(b.ArrivalAirport2);
+  if(!(dep2&&dep2.code)&&isRound) dep2=arr1; if(!(arr2&&arr2.code)&&isRound) arr2=dep1;
+  const confirmed = fs===""||fs==="2";
+  const ST={"1":{color:"#9A5B00",bg:"#FFF4DE"},"2":{color:C.success,bg:"#E8F6EE"},"3":{color:C.danger,bg:"#FDECEC"}};
+  const status = fs&&ST[fs]?{...ST[fs],label:ft.statusLabels[fs]}:null;
+  const hasT2=(dep2&&dep2.code)||b.DepartureTime2||b.Airline3;
+  const showT2=confirmed&&!isOne&&(isRound||hasT2);
+  const stop1=flHasStop(b.StopOver), stop2=flHasStop(b.StopOver2);
+  const bagDefined=b.PersBag!==undefined||b.CabBag!==undefined||b.ChkBag!==undefined;
+  const pax=b.TravellerDetails?parsePassengers(String(b.TravellerDetails)):[];
+  const pnrs=[...new Set([b.PNR,b.PNR2,b.PNR3,b.PNR4].filter(Boolean).map(String))];
+  const li={display:"flex",gap:8,alignItems:"flex-start",fontSize:".82rem",color:C.mid,lineHeight:1.6};
+  const dot=<span style={{width:6,height:6,borderRadius:3,background:C.brand,flex:"none",marginTop:8}}/>;
+  const acc=(title,body)=><details style={{...FL_CARD,padding:"14px 16px"}}>
+    <summary style={{fontSize:".9rem",fontWeight:600,color:C.navy,cursor:"pointer"}}>{title}</summary>
+    <div style={{marginTop:10,display:"flex",flexDirection:"column",gap:8}}>{body}</div></details>;
+
+  return <>
+    <div className="bb-pay-col">
+      {(pnrs.length>0||b.FlightCustomerID)&&<div style={{...FL_CARD,padding:"14px 16px",display:"flex",flexDirection:"column",gap:10}}>
+        {pnrs.map(p=><div key={p} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}>
+          <div style={{display:"flex",flexDirection:"column",minWidth:0}}>
+            <span style={{fontSize:".75rem",color:C.mid}}>{ft.lblAirlineRef} (PNR)</span>
+            <span style={{fontSize:"1.1rem",fontWeight:700,color:C.dark,letterSpacing:".04em"}}>{p}</span>
+          </div><CopyBtn text={p} u={u}/></div>)}
+        {b.FlightCustomerID&&<div style={{fontSize:".75rem",color:C.mid}}>{String(ft.lblOrderNum).replace(/:\s*$/,"")}: <strong style={{color:C.dark}}>{b.FlightCustomerID}</strong></div>}
+      </div>}
+
+      {!confirmed&&<div style={{...FL_CARD,padding:"16px",display:"flex",gap:12,alignItems:"flex-start",background:"#FFF8E6",border:"1px solid #F5D76E"}}>
+        <Ico name="bb-pending" size={22} style={{flexShrink:0,"--bb-ico-line":"#B8860B","--bb-ico-fill":"#FBE3B0"}}/>
+        <div><div style={{fontWeight:700,color:"#7A5800",marginBottom:4,fontSize:".9rem"}}>{ft.pendingTitle}</div>
+          <p style={{fontSize:".84rem",color:"#7A5800",lineHeight:1.65,margin:0}}>{ft.pendingBody}</p></div>
+      </div>}
+
+      {confirmed&&<FlightLeg label={strip(ft.lblOutbound)} depV={b.DepartureTime} arrV={b.ArrivalTime} dep={dep1} arr={arr1}
+        durV={b.duration1??b.Duration1??b.Duration} stopV={b.StopOver} status={status} ft={ft} u={u} lang={lang}
+        airlines={[{name:b.Airline1,pnr:b.PNR},...(stop1&&b.Airline2?[{name:b.Airline2,pnr:b.PNR2}]:[])]}/>}
+      {showT2&&<FlightLeg label={strip(isMulti?ft.lbl2ndLeg:ft.lblReturn)} depV={b.DepartureTime2} arrV={b.ArrivalTime2} dep={dep2} arr={arr2}
+        durV={b.duration2??b.Duration2} stopV={b.StopOver2} status={status} ft={ft} u={u} lang={lang}
+        airlines={[{name:b.Airline3,pnr:b.PNR3||b.PNR},...(stop2&&b.Airline4?[{name:b.Airline4,pnr:b.PNR4||b.PNR2||b.PNR}]:[])]}/>}
+
+      {confirmed&&bagDefined&&<><h2 style={FL_H2}>{u.bagsIncl}</h2>
+        <div style={{...FL_CARD,padding:"16px",display:"flex",flexDirection:"column",gap:12}}>
+          <span style={{fontSize:".78rem",color:C.mid}}>{ft.lblBaggageSub}</span>
+          <BagRows b={b} ft={ft}/>
+          <p style={{margin:0,fontSize:".72rem",color:C.muted,lineHeight:1.5}}>{ft.lblBaggageNote}</p>
+        </div></>}
+
+      {confirmed&&onAddBaggage&&<div style={{background:C.orangeLight,borderRadius:16,padding:"14px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
+        <div style={{display:"flex",flexDirection:"column",minWidth:0}}>
+          <span style={{fontSize:".88rem",fontWeight:600,color:C.dark}}>{ab.t}</span>
+          <span style={{fontSize:".75rem",color:C.mid,lineHeight:1.5}}>{ab.d}</span></div>
+        <button onClick={onAddBaggage} style={{flex:"none",height:40,padding:"0 14px",borderRadius:20,background:C.white,border:"1px solid "+C.peachBorder,color:C.orange,fontFamily:"inherit",fontSize:".82rem",fontWeight:600,cursor:"pointer"}}>{ab.b}</button>
+      </div>}
+    </div>
+
+    <div className="bb-pay-col">
+      {pax.length>0&&<><h2 style={FL_H2}>{ft.lblPassengers}</h2>
+        <div style={{...FL_CARD,padding:"4px 16px"}}>{pax.map((p,i)=>
+          <div key={i} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 0",borderBottom:i<pax.length-1?"1px solid #EEF0F4":"none"}}>
+            <span style={{width:34,height:34,borderRadius:17,background:"#EEF1F7",color:C.navy,fontSize:".75rem",fontWeight:700,flex:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
+              {p.name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()}</span>
+            <div style={{display:"flex",flexDirection:"column",minWidth:0}}>
+              <span style={{fontSize:".88rem",fontWeight:600,color:C.dark}}>{p.name}</span>
+              {p.dob&&<span style={{fontSize:".72rem",color:C.mid}}>{p.dob}</span>}
+            </div>
+          </div>)}</div></>}
+
+      {(b.guestEmail||b.guestTelephone)&&<><h2 style={FL_H2}>{ft.lblContact}</h2>
+        <div style={{...FL_CARD,padding:"12px 16px",display:"flex",flexDirection:"column",gap:6,fontSize:".85rem"}}>
+          {b.guestEmail&&<div style={{display:"flex",justifyContent:"space-between",gap:12}}><span style={{color:C.mid}}>{ft.lblEmail}</span><span style={{color:C.dark,fontWeight:500,overflowWrap:"anywhere",textAlign:"right"}}>{b.guestEmail}</span></div>}
+          {b.guestTelephone&&<div style={{display:"flex",justifyContent:"space-between",gap:12}}><span style={{color:C.mid}}>{ft.lblPhone}</span><span style={{color:C.dark,fontWeight:500}}>{b.guestTelephone}</span></div>}
+        </div></>}
+
+      {acc(ft.lblBeforeTravel,<>
+        {ft.beforeTravelItems.map((x,i)=><div key={i} style={li}>{dot}<span>{x}</span></div>)}
+        <div style={{...li,fontSize:".78rem",color:C.muted,borderTop:"1px solid #EEF0F4",paddingTop:8}}>{ft.bbDisclaimer}</div>
+      </>)}
+      {acc(ft.lblDocs,<>
+        {ft.lblDocsSubtitle&&<div style={{fontSize:".8rem",fontWeight:600,color:C.dark}}>{ft.lblDocsSubtitle}</div>}
+        {ft.docsItems.map((x,i)=><div key={i} style={li}>{dot}<span dangerouslySetInnerHTML={{__html:x}}/></div>)}
+      </>)}
+    </div>
+  </>;
+}
+
+function Flights({b,lang,onAddBaggage}){
   const t = T[lang]||T.EN;
   // FlightStatus/trainstatus arrivano da Ninox come id ("1"/"2"/"3") OPPURE
   // come caption del campo choice ("TO RELEASE"/"CONFIRMED"/"CANCELLED").
@@ -2551,7 +2779,7 @@ function Flights({b,lang}){
             gap:12,alignItems:"center",marginBottom:16,
             padding:"14px",background:C.bg,borderRadius:12,border:`1px solid ${C.border}`}}>
             <div style={{textAlign:"left"}}>
-              <div style={{fontFamily:"Georgia,serif",fontSize:"1.6rem",fontWeight:500,
+              <div style={{fontSize:"1.5rem",fontWeight:700,
                 color:C.dark,lineHeight:1}}>{fmtTrainTime(b.traindeparture)}</div>
               <div style={{fontSize:".75rem",color:C.muted,marginTop:4}}>{fmtTrainDate(b.traindeparture)}</div>
               <div style={{fontSize:".82rem",fontWeight:600,color:C.charcoal,marginTop:3}}>
@@ -2563,7 +2791,7 @@ function Flights({b,lang}){
               <div style={{fontSize:".68rem",letterSpacing:".05em",marginTop:2}}>{b.trainlines||""}</div>
             </div>
             <div style={{textAlign:"right"}}>
-              <div style={{fontFamily:"Georgia,serif",fontSize:"1.6rem",fontWeight:500,
+              <div style={{fontSize:"1.5rem",fontWeight:700,
                 color:C.dark,lineHeight:1}}>{fmtTrainTime(b.trainarrival)}</div>
               <div style={{fontSize:".75rem",color:C.muted,marginTop:4}}>{fmtTrainDate(b.trainarrival)}</div>
               <div style={{fontSize:".82rem",fontWeight:600,color:C.charcoal,marginTop:3}}>
@@ -2583,7 +2811,7 @@ function Flights({b,lang}){
             gap:12,alignItems:"center",marginBottom:16,
             padding:"14px",background:C.bg,borderRadius:12,border:`1px solid ${C.border}`}}>
             <div style={{textAlign:"left"}}>
-              <div style={{fontFamily:"Georgia,serif",fontSize:"1.6rem",fontWeight:500,
+              <div style={{fontSize:"1.5rem",fontWeight:700,
                 color:C.dark,lineHeight:1}}>{fmtTrainTime(b.traindeparture2)}</div>
               <div style={{fontSize:".75rem",color:C.muted,marginTop:4}}>{fmtTrainDate(b.traindeparture2)}</div>
               <div style={{fontSize:".82rem",fontWeight:600,color:C.charcoal,marginTop:3}}>
@@ -2595,7 +2823,7 @@ function Flights({b,lang}){
               <div style={{fontSize:".68rem",letterSpacing:".05em",marginTop:2}}>{b.trainlines||""}</div>
             </div>
             <div style={{textAlign:"right"}}>
-              <div style={{fontFamily:"Georgia,serif",fontSize:"1.6rem",fontWeight:500,
+              <div style={{fontSize:"1.5rem",fontWeight:700,
                 color:C.dark,lineHeight:1}}>{fmtTrainTime(b.trainarrival2)}</div>
               <div style={{fontSize:".75rem",color:C.muted,marginTop:4}}>{fmtTrainDate(b.trainarrival2)}</div>
               <div style={{fontSize:".82rem",fontWeight:600,color:C.charcoal,marginTop:3}}>
@@ -2640,32 +2868,8 @@ function Flights({b,lang}){
   }
 
   return <Wrap ch={<>
-    {/* Train info (if present) */}
-    {hasTrain&&<TrainSection/>}
-
-    {/* Flight section: status=1→pending banner, status=2→iframe, other→iframe */}
-    {(b.flight||b.Airline1)&&(fs==="1"
-      ? <div style={{display:"flex",alignItems:"flex-start",gap:12,padding:"20px",
-          borderRadius:12,background:"#FFF8E6",border:"1px solid #F5D76E"}}>
-          <Ico name="bb-pending" size={24} style={{flexShrink:0,"--bb-ico-line":"#B8860B","--bb-ico-fill":"#FBE3B0"}}/>
-          <div>
-            <div style={{fontWeight:700,color:"#7A5800",marginBottom:6,fontSize:".9rem"}}>
-              {t.flights}
-            </div>
-            <p style={{fontSize:".86rem",color:"#7A5800",lineHeight:1.65,margin:0}}>{t.flightPending}</p>
-          </div>
-        </div>
-      : <div style={{margin:"-.75rem -.75rem 0"}}>
-          <div style={{overflow:"hidden",borderRadius:16,height:"calc(90vh - 60px)",position:"relative"}}>
-            <iframe
-              src={`https://better-bookings.com/offersonline/Flight_booking_detail.html?slug=${encodeURIComponent(slug)}&customerlanguage=${langCode}&v=20261112b`}
-              style={{width:"100%",height:"calc(90vh + 0px)",border:"none",display:"block",marginTop:"-60px"}}
-              title="Flight Details"
-              loading="lazy"
-            />
-          </div>
-        </div>
-    )}
+    {hasTrain&&<div style={{maxWidth:960,margin:"0 auto",textAlign:"left"}}><TrainSection/></div>}
+    {(b.flight||b.Airline1)&&<div className="bb-pay"><FlightsB b={b} lang={lang} fs={fs} onAddBaggage={onAddBaggage}/></div>}
   </>}/>;
 }
 
@@ -5250,7 +5454,11 @@ function Shop({b,lang,services}){
   // deep-link: ?service=baggage|carrental apre direttamente il funnel (es. dalla pagina volo)
   useEffect(()=>{
     const s=getQ("service");
-    if(s==="baggage"||s==="carrental"||s==="transfer") setFlow(s);
+    if(s==="baggage"||s==="carrental"||s==="transfer"){
+      setFlow(s);
+      // tolto dall'indirizzo: aperto una volta, non si riapre a ogni ritorno su Extra
+      try{ const q=new URLSearchParams(location.search); q.delete("service"); history.replaceState(null,"","?"+q.toString()); }catch(e){}
+    }
   },[]);
   const pick = (o)=> (o&&(o[lang]||o.EN))||"";
 
@@ -5401,7 +5609,8 @@ export default function App(){
       {tab==="overview"&&<TripSheet b={booking} lang={lang} isMobile={isMobile}/>}
       <div className="fade-up" key={tab}>
         {tab==="overview"&&<Overview b={booking} lang={lang}/>}
-        {tab==="flights" &&<Flights  b={booking} lang={lang}/>}
+        {tab==="flights" &&<Flights  b={booking} lang={lang}
+          onAddBaggage={()=>{ try{ const q=new URLSearchParams(location.search); q.set("service","baggage"); history.replaceState(null,"","?"+q.toString()); }catch(e){} setTab("shop"); }}/>}
         {tab==="payments"&&<Payments b={booking} lang={lang}
           onHelp={()=>{ if(window.BBChat&&window.BBChat.open) window.BBChat.open(); else setTab("support"); }}/>}
         {tab==="tours"   &&<Tours    b={booking} lang={lang}/>}
