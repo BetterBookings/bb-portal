@@ -2,7 +2,7 @@
  * Better Bookings — Travel Portal v4
  * Style: matches better-bookings.com homepage
  * Font:  Poppins
- * CTA:   Orange #E8501A
+ * CTA:   Orange #C94518 (brand #F15A29), navy #172B57
  * BG:    White + peach tint rgb(252,227,223)
  */
 
@@ -11,21 +11,27 @@ import { createPortal } from "react-dom";
 import { IconSprite, Ico } from "./icons.jsx";
 
 /* ─── PALETTE ────────────────────────────────────────── */
+// Brand Better Bookings (redesign B, 27/11/2026): navy #172B57 + arancione #F15A29.
+// "orange" = arancione scuro del brand (#C94518) perché bottoni e testi devono
+// leggersi bene su bianco; "brand" = arancione pieno per accenti/decorazioni.
 const C = {
-  orange:     "#E8501A",
-  orangeHover:"#C94215",
-  orangeLight:"#FFF0EB",
-  peach:      "#FCE3DF",   // rgb(252,227,223)
-  peachBorder:"#F5C8C0",
+  orange:     "#C94518",
+  orangeHover:"#A8390F",
+  brand:      "#F15A29",
+  navy:       "#172B57",
+  navySoft:   "#C9D2E6",
+  orangeLight:"#FFF2EE",
+  peach:      "#FFF2EE",
+  peachBorder:"#F8CDBE",
   teal:       "#1DBDB4",
   tealLight:  "#E6F9F8",
-  dark:       "#1A1A1A",
-  charcoal:   "#333333",
-  mid:        "#666666",
-  muted:      "#999999",
-  border:     "#EBEBEB",
+  dark:       "#1B2437",
+  charcoal:   "#1B2437",
+  mid:        "#5B6478",
+  muted:      "#6B7487",
+  border:     "#E4E7EE",
   white:      "#FFFFFF",
-  bg:         "#FAFAFA",
+  bg:         "#F5F6F9",
   successBg:  "#E8F8EE",
   success:    "#1A7A45",
   warningBg:  "#FFF8E6",
@@ -60,7 +66,7 @@ a{text-decoration:none}
 .tab-more-chev{width:28px;height:28px;border-radius:50%;background:${C.orange};
   color:#fff;font-size:1.15rem;font-weight:700;line-height:1;padding-bottom:2px;
   display:flex;align-items:center;justify-content:center;
-  box-shadow:0 2px 7px rgba(232,80,26,.5);
+  box-shadow:0 2px 7px rgba(201,69,24,.5);
   animation:tabNudge 1s ease-in-out infinite}
 @keyframes tabNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
 .card{background:${C.white};border-radius:16px;border:1px solid ${C.border};overflow:hidden}
@@ -85,19 +91,19 @@ a{text-decoration:none}
 /* ── Services & Vouchers section ─────────────────────── */
 .bb-timeline{position:relative;padding-left:44px}
 .bb-timeline::before{content:'';position:absolute;left:14px;top:20px;bottom:20px;width:2px;
-  background:linear-gradient(to bottom,#E8501A,rgba(232,80,26,.1))}
+  background:linear-gradient(to bottom,#C94518,rgba(201,69,24,.1))}
 .bb-tl-day{margin-bottom:32px;position:relative}
 .bb-tl-marker{position:absolute;left:-44px;top:2px;width:28px;height:28px;border-radius:50%;
-  background:#E8501A;color:#fff;font-size:.75rem;font-weight:700;
+  background:#C94518;color:#fff;font-size:.75rem;font-weight:700;
   display:flex;align-items:center;justify-content:center}
 .bb-tl-label{font-size:1rem;font-weight:700;color:#1e293b;margin-bottom:12px}
 .bb-tl-item{background:#fff;border:1px solid #e5e7eb;border-radius:12px;
   padding:14px 16px;display:flex;align-items:flex-start;gap:12px;
   margin-bottom:8px;transition:border-color .15s}
-.bb-tl-item:hover{border-color:#E8501A}
+.bb-tl-item:hover{border-color:#C94518}
 .bb-tl-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;
   justify-content:center;font-size:.95rem;flex-shrink:0}
-.bb-tl-icon.hotel{background:#fff3ee;color:#E8501A}
+.bb-tl-icon.hotel{background:#fff3ee;color:#C94518}
 .bb-tl-icon.transfer{background:#f0fdf4;color:#16a34a}
 .bb-tl-icon.experience{background:#eef6ff;color:#2563eb}
 .bb-tl-icon.flight{background:#faf5ff;color:#7c3aed}
@@ -122,11 +128,34 @@ a{text-decoration:none}
   .card{border-radius:12px}
   .btn-orange{padding:9px 16px;font-size:.8rem}
   .btn-outline{padding:9px 16px;font-size:.8rem}
-  .irow{flex-direction:column;align-items:flex-start;gap:2px;padding:.55rem 0}
-  .irow span:last-child{max-width:100%!important;text-align:left!important;font-weight:500}
+  .irow{padding:.6rem 0}
+  .irow span:last-child{font-weight:500}
 }
 @media(max-width:480px){
   .tab{padding:.6rem .75rem;font-size:.72rem}
+}
+.bb-ov{columns:2 380px;column-gap:20px;text-align:left}
+.bb-ov>.card{break-inside:avoid;margin-bottom:20px;display:block}
+/* ── Redesign B: menu in basso (telefono) e menu in alto (computer) ── */
+.bb-bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid ${C.border};
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -2px 12px rgba(23,43,87,.06)}
+.bb-bnav button{height:64px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;font-family:'Poppins',sans-serif;font-size:11px;
+  font-weight:500;color:${C.mid};padding:0 2px;min-width:0}
+.bb-bnav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-bnav button.on{color:${C.orange};font-weight:600}
+.bb-tnav{display:flex;gap:4px}
+.bb-tnav button{height:40px;padding:0 16px;border-radius:20px;border:none;background:none;cursor:pointer;
+  font-family:'Poppins',sans-serif;font-size:14px;font-weight:500;color:#3B4558;white-space:nowrap}
+.bb-tnav button:hover{background:${C.bg}}
+.bb-tnav button.on{background:${C.orangeLight};color:${C.orange};font-weight:600}
+.bb-pill{height:40px;min-width:40px;border-radius:20px;border:none;background:rgba(255,255,255,.94);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;cursor:pointer}
+@media(max-width:760px){
+  .bb-has-bnav{padding-bottom:calc(76px + env(safe-area-inset-bottom,0))}
+  /* La bolla della chat copriva testi e importi: su telefono la chat si apre da "Aiuto" */
+  .bb-chat-opener{display:none!important}
 }
 `;
 
@@ -645,7 +674,22 @@ const cleanAddress = (addr) => {
 };
 
 
-const getHotelName  = (b,l) => { const m={EN:"hotelName",IT:"hotelnameIT",ES:"hotelnameES",FR:"hotelnameFR",DE:"hotelnameDE",NL:"hotelnameNL"}; return b[m[l]]||b.hotelName||""; };
+// Titolo leggibile: niente parole ripetute di fila ("TOUR TOUR" nei dati tradotti)
+// e niente TUTTO MAIUSCOLO (diventa "Hotel San Camillo 3*"; sigle corte come
+// "MSC" o "SPA" restano maiuscole).
+const cleanTitle = s => {
+  let t = String(s||"").replace(/\s+/g," ").trim();
+  t = t.replace(/\b(\p{L}+)(\s+\1\b)+/giu,"$1");
+  const letters = t.replace(/[^\p{L}]/gu,"");
+  if(letters.length>6 && letters===letters.toUpperCase()){
+    t = t.toLowerCase().replace(/(^|[\s(\-–/"'])(\p{L})/gu,(m,p,c)=>p+c.toUpperCase());
+    // parole brevi minuscole (non la prima): "Lago di Como, Milano e Bernina"
+    const small=/^(di|da|del|della|dei|e|ed|a|al|in|con|per|de|la|las|los|el|y|en|et|du|des|le|les|au|aux|und|der|die|das|im|am|van|het|of|the|and|to|at|on|si|cu)$/i;
+    t = t.split(" ").map((w,i)=>i>0&&small.test(w)?w.toLowerCase():w).join(" ");
+  }
+  return t;
+};
+const getHotelName  = (b,l) => { const m={EN:"hotelName",IT:"hotelnameIT",ES:"hotelnameES",FR:"hotelnameFR",DE:"hotelnameDE",NL:"hotelnameNL"}; return cleanTitle(b[m[l]]||b.hotelName||""); };
 const getOfferDesc  = (b,l) => {
   const m={EN:"offerDescription",IT:"offerDescription",ES:"OfferDescriptionES",FR:"OfferDescriptionFR",DE:"OfferDescriptionDE",NL:"OfferDescriptionNL"};
   // Try lang-specific → IT → ES → FR → DE → NL (first non-empty)
@@ -1037,8 +1081,8 @@ function StatusBadge({ok,warn,label}){
 }
 
 function SectionLabel({icon,ch}){
-  return <div style={{fontSize:".7rem",fontWeight:600,letterSpacing:".08em",textTransform:"uppercase",
-    color:C.muted,marginBottom:"1rem",display:"flex",alignItems:"center",gap:6}}>
+  return <div style={{fontSize:"1rem",fontWeight:600,color:C.navy,marginBottom:".75rem",
+    display:"flex",alignItems:"center",gap:8,textAlign:"left"}}>
     <span style={{fontSize:14}}>{icon}</span>{ch}
   </div>;
 }
@@ -1046,8 +1090,8 @@ function SectionLabel({icon,ch}){
 function IRow({label,val,hi}){
   return <div className="irow">
     <span style={{color:C.mid,fontSize:".83rem",flexShrink:0}}>{label}</span>
-    <span style={{color:hi?C.orange:C.dark,fontWeight:hi?600:500,fontSize:".85rem",
-      textAlign:"left"}}>{val||"–"}</span>
+    <span style={{color:hi?C.orange:C.dark,fontWeight:hi?600:500,fontSize:".88rem",
+      textAlign:"right"}}>{val||"–"}</span>
   </div>;
 }
 
@@ -1175,7 +1219,7 @@ function cleanMsgHtml(raw){
         const txt=Array.from(node.childNodes).map(extract).join("").trim();
         if(!txt) return "";
         if(href&&(href.startsWith("http")||href.startsWith("mailto:")))
-          return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#E8501A;word-break:break-all">${txt}</a>`;
+          return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#C94518;word-break:break-all">${txt}</a>`;
         return txt;
       }
       const inner=Array.from(node.childNodes).map(extract).join("");
@@ -1382,113 +1426,32 @@ function BellButton({b,onClick}){
 }
 
 
-/* ─── HEADER ─────────────────────────────────────────── */
-function Header({b,lang,setLang,onBell}){
-  const [w,setW] = useState(typeof window!=="undefined"?window.innerWidth:1200);
+/* ─── LAYOUT (redesign B, 27/11/2026) ─────────────────── */
+// Telefono: foto grande + menu fisso in basso. Computer: menu nell'intestazione.
+function useIsMobile(bp=760){
+  const get=()=>typeof window!=="undefined"&&window.innerWidth<=bp;
+  const [m,setM]=useState(get);
   useEffect(()=>{
-    const fn=()=>setW(window.innerWidth);
+    const fn=()=>setM(get());
     window.addEventListener("resize",fn);
     return()=>window.removeEventListener("resize",fn);
-  },[]);
-  const isMobile = w < 600;
-  return <header style={{background:C.white,height:isMobile?56:68,display:"flex",alignItems:"center",
-    justifyContent:"space-between",padding:isMobile?"0 1rem":"0 2rem",position:"sticky",top:0,zIndex:50,
-    borderBottom:`1px solid ${C.border}`,boxShadow:"0 1px 8px rgba(0,0,0,.04)"}}>
-    <Logo h={isMobile?24:30}/>
-    <div style={{display:"flex",alignItems:"center",gap:isMobile?8:16}}>
-      {onBell&&<BellButton b={b} onClick={onBell}/>}
-      <LangBtn lang={lang} setLang={setLang}/>
-      {!isMobile&&<div style={{width:1,height:20,background:C.border}}/>}
-      <div style={{display:"flex",alignItems:"center",gap:6}}>
-        <div style={{width:isMobile?28:32,height:isMobile?28:32,borderRadius:"50%",background:C.peach,
-          display:"flex",alignItems:"center",justifyContent:"center",
-          fontSize:isMobile?".75rem":".8rem",fontWeight:700,color:C.orange}}>
-          {b.guestnamefull?b.guestnamefull.charAt(0).toUpperCase():"?"}
-        </div>
-        {!isMobile&&<span style={{color:C.charcoal,fontSize:".82rem",fontWeight:500,maxWidth:180,
-          overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{b.guestnamefull}</span>}
-      </div>
-    </div>
-  </header>;
+  },[bp]);
+  return m;
 }
 
-/* ─── HERO ───────────────────────────────────────────── */
-function Hero({b,lang}){
-  const t    = T[lang]||T.EN;
-  const days = daysTo(b.checkIn);
-  const sk   = STATUS_CODE[String(b.bookingstatus)]||"pend";
-  const hName= getHotelName(b,lang);
-  const img  = getHeroImage(b);
-  const firstName = b.guestnamefull?.split(" ")[0]||"";
+// Etichette corte per il menu in basso (le lunghe restano nei titoli).
+const NAV_SHORT = {
+  EN:{overview:"Trip",flights:"Flights",train:"Train",shop:"Extras",payments:"Payments",tours:"Vouchers",support:"Help"},
+  IT:{overview:"Viaggio",flights:"Voli",train:"Treno",shop:"Extra",payments:"Pagamenti",tours:"Voucher",support:"Aiuto"},
+  ES:{overview:"Viaje",flights:"Vuelos",train:"Tren",shop:"Extras",payments:"Pagos",tours:"Bonos",support:"Ayuda"},
+  FR:{overview:"Voyage",flights:"Vols",train:"Train",shop:"Extras",payments:"Paiements",tours:"Bons",support:"Aide"},
+  DE:{overview:"Reise",flights:"Flüge",train:"Zug",shop:"Extras",payments:"Zahlungen",tours:"Gutscheine",support:"Hilfe"},
+  NL:{overview:"Reis",flights:"Vluchten",train:"Trein",shop:"Extra's",payments:"Betalingen",tours:"Vouchers",support:"Hulp"},
+  RO:{overview:"Călătorie",flights:"Zboruri",train:"Tren",shop:"Extra",payments:"Plăți",tours:"Vouchere",support:"Ajutor"},
+};
 
-  return <div>
-    {/* Greeting bar */}
-    <div style={{background:C.peach,padding:"10px 1rem",
-      borderBottom:`1px solid ${C.peachBorder}`}}>
-      <div style={{maxWidth:1100,margin:"0 auto",display:"flex",justifyContent:"space-between",
-        alignItems:"center",flexWrap:"wrap",gap:6}}>
-        <p style={{fontSize:".9rem",color:C.dark,fontWeight:500}}>
-          {t.hi} <strong>{firstName}</strong> 👋 &nbsp;
-          <span style={{fontWeight:400,color:C.mid}}>{t.yourtrip}</span>
-        </p>
-        <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:4}}>
-          <StatusBadge ok={sk==="conf"} warn={sk==="pend"||sk==="over"||sk==="noshow"||sk==="importing"} label={t[sk]||sk}/>
-          {sk==="canc"&&b.cancellationdate&&
-            <span style={{fontSize:".72rem",color:C.mid}}>
-              {t.cancDate||"Cancellation date"}: {fmtDs(b.cancellationdate,lang)}
-            </span>}
-        </div>
-      </div>
-    </div>
-
-    {/* Image hero */}
-    <div style={{position:"relative",height:"clamp(240px,55vw,420px)",overflow:"hidden",background:C.dark}}>
-      {img&&<img src={img} alt={hName}
-        style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center 60%"}}
-        onError={e=>{e.target.src=HOTEL_FALLBACK_IMG;}}/>}
-      <div style={{position:"absolute",inset:0,
-        background:"linear-gradient(to right,rgba(0,0,0,.65) 0%,rgba(0,0,0,.1) 60%)"}}/>
-
-      {/* Info overlay — left aligned like BB homepage */}
-      <div style={{position:"absolute",top:0,bottom:0,left:0,display:"flex",
-        flexDirection:"column",justifyContent:"center",padding:"0 1rem",maxWidth:600}}>
-        <p style={{color:"rgba(255,255,255,.7)",fontSize:".78rem",fontWeight:500,
-          letterSpacing:".04em",textTransform:"uppercase",marginBottom:4,fontSize:".7rem"}}>
-          <Ico name="bb-destination" size={13} light/> {b.city}, {b.country}
-        </p>
-        <h1 style={{color:C.white,fontSize:"clamp(1.1rem,4vw,1.75rem)",fontWeight:800,lineHeight:1.2,
-          marginBottom:12,textShadow:"0 2px 12px rgba(0,0,0,.3)"}}>{hName}</h1>
-
-        {/* Key stats row */}
-        <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-          {[
-            {icon:<Ico name="bb-calendar" size={15} light/>,val:fmtDs(b.checkIn,lang),sub:"Check-in"},
-            {icon:<Ico name="bb-nights" size={15} light/>,val:`${b.nights} ${b.nights===1?t.night:t.nights}`,sub:null},
-            {icon:days!=null&&days<0?<Ico name="bb-check" size={15} light/>:<Ico name="bb-pending" size={15} light/>,val:days==null?"–":days<0?(t.done||"Done"):days===0?t.today:`${days} ${t.days}`,sub:null,accent:days!=null&&days>0&&days<=30},
-          ].map((p,i)=>(
-            <div key={i} style={{
-              background:p.accent?"rgba(232,80,26,.85)":"rgba(255,255,255,.15)",
-              backdropFilter:"blur(10px)",
-              border:"1px solid rgba(255,255,255,.2)",
-              borderRadius:8,padding:"6px 10px",color:C.white,
-              display:"flex",alignItems:"center",gap:5}}>
-              <span style={{fontSize:13}}>{p.icon}</span>
-              <div>
-                <div style={{fontSize:".75rem",fontWeight:700}}>{p.val}</div>
-                {p.sub&&<div style={{fontSize:".58rem",opacity:.7,marginTop:1}}>{p.sub}</div>}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </div>;
-}
-
-/* ─── TAB NAV ────────────────────────────────────────── */
-function TabNav({active,setActive,b,lang,services}){
-  const t = T[lang]||T.EN;
-  // Tours tab: bookingtype=1 always, bookingtype=5 only when Touralldocumentstatus=3
+// Quali schede esistono per questa prenotazione (stesse regole di prima).
+function getTabs(b,services){
   const btype5 = String(b.bookingtype||"1")==="5";
   const allDocsReady = String(b.Touralldocumentstatus||b.touralldocumentstatus||"")==="3";
   const hasTours = (b.extra||b.extraOtherSupplier||
@@ -1496,42 +1459,189 @@ function TabNav({active,setActive,b,lang,services}){
     (b.TourListCSV&&b.TourListCSV.trim())||
     (b.Linktours&&b.Linktours.trim())) &&
     (!btype5 || allDocsReady);
-  const tabs=[
-    {id:"overview",icon:<Ico name="bb-hotel" size={15}/>,l:t.overview},
-    ...((b.flight||b.Airline1||(b.train&&String(b.trainstatus||b.trainStatus||b.TrainStatus||"")!=="3"))&&String(b.FlightStatus||"")!=="3"?[{id:"flights",icon:<Ico name="bb-flight" size={15}/>,l:t.flights}]:[]),
-    // "Add Services" subito dopo Voli&Treno (o dopo Panoramica se non c'è volo/treno),
-    // e comunque PRIMA dei Pagamenti.
-    ...((services&&services.length)?[{id:"shop",icon:<Ico name="bb-plus" size={15}/>,l:t.shop}]:[]),
-    ...(String(b.salestype||b.SalesType||"")!=="2"?[{id:"payments",icon:<Ico name="bb-card" size={15}/>,l:t.payments}]:[]),
-    ...(hasTours?[{id:"tours",icon:<Ico name="bb-voucher" size={15}/>,l:t.tours}]:[]),
-    {id:"support",icon:<Ico name="bb-chat" size={15}/>,l:t.support||"Support"},
-  ];
-  const scrollRef = useRef(null);
-  const [moreRight,setMoreRight] = useState(false);
-  const checkScroll = ()=>{
-    const el = scrollRef.current;
-    if(!el) return;
-    setMoreRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  };
-  useEffect(()=>{
-    checkScroll();
-    window.addEventListener("resize",checkScroll);
-    return ()=>window.removeEventListener("resize",checkScroll);
-  },[tabs.length]);
-  return <div className="tab-bar">
-    <div className="tab-scroll-wrap" style={{position:"relative",maxWidth:1100,margin:"0 auto"}}>
-      <div ref={scrollRef} onScroll={checkScroll} style={{display:"flex",overflowX:"auto",
-        padding:"0 1.25rem",scrollbarWidth:"none"}}>
-        {tabs.map(tb=>(
-          <button key={tb.id} className={`tab${active===tb.id?" on":""}`} onClick={()=>setActive(tb.id)}>
-            {tb.icon} {tb.l}
-          </button>
-        ))}
+  const trainOn = b.train&&String(b.trainstatus||b.trainStatus||b.TrainStatus||"")!=="3";
+  const hasFlights = (b.flight||b.Airline1||trainOn)&&String(b.FlightStatus||"")!=="3";
+  const onlyTrain = hasFlights && !b.flight && !b.Airline1;
+  return [
+    {id:"overview"},
+    ...(hasFlights?[{id:"flights",icon:onlyTrain?"train":"flights",short:onlyTrain?"train":"flights"}]:[]),
+    // "Aggiungi Servizi" dopo Voli (o dopo Panoramica), comunque PRIMA dei Pagamenti.
+    ...((services&&services.length)?[{id:"shop"}]:[]),
+    ...(String(b.salestype||b.SalesType||"")!=="2"?[{id:"payments"}]:[]),
+    ...(hasTours?[{id:"tours"}]:[]),
+    {id:"support"},
+  ].map(x=>({icon:x.id,short:x.id,...x}));
+}
+
+const NAV_ICON_PATHS = {
+  overview:<path d="M3 11l9-7 9 7v9H3z"/>,
+  flights:<path d="M2 16l20-6-3-3-7 2-5-5-2 1 3 6-4 1-2-2-1 1z"/>,
+  train:<><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/></>,
+  shop:<><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></>,
+  payments:<><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></>,
+  tours:<><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 7v12"/></>,
+  support:<path d="M4 5h16v11H9l-5 4z"/>,
+};
+function NavIcon({name,size=22}){
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {NAV_ICON_PATHS[name]||NAV_ICON_PATHS.overview}
+  </svg>;
+}
+
+function BottomNav({tabs,active,setActive,lang}){
+  const s = NAV_SHORT[lang]||NAV_SHORT.EN;
+  return <nav className="bb-bnav" aria-label="Menu">
+    {tabs.map(tb=>(
+      <button key={tb.id} className={active===tb.id?"on":""} aria-current={active===tb.id?"page":undefined}
+        onClick={()=>{setActive(tb.id);window.scrollTo(0,0);}}>
+        <NavIcon name={tb.icon}/>
+        <span>{s[tb.short]||tb.id}</span>
+      </button>
+    ))}
+  </nav>;
+}
+
+function TopNav({tabs,active,setActive,lang}){
+  const s = NAV_SHORT[lang]||NAV_SHORT.EN;
+  return <nav className="bb-tnav" aria-label="Menu">
+    {tabs.map(tb=>(
+      <button key={tb.id} className={active===tb.id?"on":""} aria-current={active===tb.id?"page":undefined}
+        onClick={()=>setActive(tb.id)}>{s[tb.short]||tb.id}</button>
+    ))}
+  </nav>;
+}
+
+/* ─── HEADER (computer) ───────────────────────────────── */
+function Header({b,lang,setLang,onBell,tabs,active,setActive}){
+  return <header style={{background:C.white,height:68,display:"flex",alignItems:"center",
+    justifyContent:"space-between",gap:16,padding:"0 clamp(1rem,3vw,3rem)",position:"sticky",top:0,zIndex:50,
+    borderBottom:`1px solid ${C.border}`}}>
+    <Logo h={30}/>
+    <TopNav tabs={tabs} active={active} setActive={setActive} lang={lang}/>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      {onBell&&<BellButton b={b} onClick={onBell}/>}
+      <LangBtn lang={lang} setLang={setLang}/>
+      <div title={b.guestnamefull||""} style={{width:36,height:36,borderRadius:"50%",background:C.navy,
+        display:"flex",alignItems:"center",justifyContent:"center",
+        fontSize:".85rem",fontWeight:600,color:"#fff"}}>
+        {b.guestnamefull?b.guestnamefull.charAt(0).toUpperCase():"?"}
       </div>
-      {/* Indicatore "c'è altro a destra": sfumatura + freccia che pulsa.
-          Compare solo quando il menu è scrollabile e non sei in fondo. */}
-      <div className={`tab-more${moreRight?" show":""}`} aria-hidden="true">
-        <span className="tab-more-chev">›</span>
+    </div>
+  </header>;
+}
+
+/* ─── HERO ───────────────────────────────────────────── */
+function countdownText(b,t){
+  const days = daysTo(b.checkIn);
+  if(days==null) return "";
+  if(days<0) return t.done||"Done";
+  if(days===0) return t.today;
+  return `${days} ${t.days}`;
+}
+
+function Hero({b,lang,isMobile,setLang,onBell,tab,tabs}){
+  const t    = T[lang]||T.EN;
+  const hName= getHotelName(b,lang);
+  const img  = getHeroImage(b);
+  const firstName = b.guestnamefull?.split(" ")[0]||"";
+  const place = [b.city,b.country].filter(x=>x&&String(x).trim()).join(", ");
+  const cd = countdownText(b,t);
+
+  // Telefono, schede diverse dalla Panoramica: fascia navy compatta col titolo della scheda.
+  if(isMobile && tab!=="overview"){
+    const cur = (tabs||[]).find(x=>x.id===tab);
+    const title = tab==="flights"&&cur&&cur.short==="train" ? (t.trainLine||t.flights) : (t[tab]||"");
+    return <header style={{background:C.navy,color:"#fff",padding:"12px 16px 18px",display:"flex",flexDirection:"column",gap:10,textAlign:"left"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
+        <span style={{fontSize:13,color:C.navySoft,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+          {hName}{b.checkIn?` · ${fmtDs(b.checkIn,lang)}`:""}
+        </span>
+        <div style={{display:"flex",gap:8,alignItems:"center",flex:"none"}}>
+          {onBell&&<span className="bb-pill"><BellButton b={b} onClick={onBell}/></span>}
+          <LangBtn lang={lang} setLang={setLang}/>
+        </div>
+      </div>
+      <h1 style={{fontSize:24,fontWeight:700,lineHeight:1.2,margin:0,color:"#fff",letterSpacing:"normal"}}>{title}</h1>
+    </header>;
+  }
+
+  const H = isMobile ? 330 : 320;
+  return <div style={{position:"relative",height:H,overflow:"hidden",background:C.navy}}>
+    {img&&<img src={img} alt=""
+      style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",objectPosition:"center 60%"}}
+      onError={e=>{e.target.src=HOTEL_FALLBACK_IMG;}}/>}
+    <div style={{position:"absolute",inset:0,background:isMobile
+      ?"linear-gradient(to top,rgba(23,43,87,.94) 0%,rgba(23,43,87,.55) 38%,rgba(23,43,87,0) 65%)"
+      :"linear-gradient(to right,rgba(23,43,87,.9) 0%,rgba(23,43,87,.4) 55%,rgba(23,43,87,0) 100%)"}}/>
+
+    {isMobile&&<div style={{position:"absolute",top:12,left:16,right:16,display:"flex",
+      justifyContent:"space-between",alignItems:"center",zIndex:2}}>
+      <span className="bb-pill" style={{padding:"0 12px"}}><Logo h={20}/></span>
+      <div style={{display:"flex",gap:8,alignItems:"center"}}>
+        {onBell&&<span className="bb-pill"><BellButton b={b} onClick={onBell}/></span>}
+        <LangBtn lang={lang} setLang={setLang}/>
+      </div>
+    </div>}
+
+    <div style={isMobile
+      ?{position:"absolute",left:16,right:16,bottom:40,color:"#fff",display:"flex",flexDirection:"column",gap:4,textAlign:"left"}
+      :{position:"relative",maxWidth:1100,height:"100%",margin:"0 auto",padding:"0 clamp(1rem,3vw,2rem)",
+        color:"#fff",display:"flex",flexDirection:"column",justifyContent:"center",gap:6,textAlign:"left"}}>
+      <span style={{fontSize:isMobile?13:15,color:"#E3E8F3"}}>
+        {t.hi} {firstName}{cd?` · ${cd}`:""}
+      </span>
+      <h1 style={{fontSize:isMobile?24:40,lineHeight:1.18,fontWeight:700,maxWidth:680,margin:0,
+        color:"#fff",letterSpacing:"normal",textShadow:"0 1px 8px rgba(0,0,0,.25)"}}>{hName}</h1>
+      {place&&<span style={{fontSize:isMobile?13:15,color:"#E3E8F3"}}>{place}</span>}
+    </div>
+  </div>;
+}
+
+// Riquadro date + riferimento + stato, sotto la foto (solo Panoramica).
+function TripSheet({b,lang,isMobile}){
+  const t  = T[lang]||T.EN;
+  const sk = STATUS_CODE[String(b.bookingstatus)]||"pend";
+  // somma camera 1 + camera 2 quando addroom=true
+  const two = !!b.addroom;
+  const ad  = (Number(b.adults)||0) + (two?(Number(b.adults2)||0):0);
+  const ch  = (Number(b.child)||0)  + (two?(Number(b.child2)||0):0);
+  const inf = (Number(b.baby)||0)   + (two?(Number(b.baby2)||0):0);
+  const guests = [
+    ad?`${ad} ${(t.adults||"").toLowerCase()}`:"",
+    ch?`${ch} ${(t.children||"").toLowerCase()}`:"",
+    inf?`${inf} ${(t.infants||"").toLowerCase()}`:"",
+  ].filter(Boolean).join(" · ");
+  const lbl = {fontSize:12,color:C.mid};
+  const val = {fontSize:15,fontWeight:600,color:C.dark};
+  return <div style={{position:"relative",zIndex:3,maxWidth:1100,margin:isMobile?"-24px auto 0":"-36px auto 0",
+    background:isMobile?C.bg:"transparent",borderRadius:isMobile?"24px 24px 0 0":0,
+    padding:isMobile?"20px 16px 4px":"0 clamp(1rem,3vw,2rem)",display:"flex",flexDirection:"column",gap:14,textAlign:"left"}}>
+    <div style={{background:"#fff",borderRadius:16,boxShadow:"0 2px 14px rgba(23,43,87,.10)",
+      padding:"14px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
+      <div style={{display:"flex",flexDirection:"column",minWidth:0}}>
+        <span style={lbl}>{t.checkin}</span>
+        <span style={val}>{fmtDs(b.checkIn,lang)}</span>
+        {b.checkinTime&&<span style={lbl}>{b.checkinTime}</span>}
+      </div>
+      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,textAlign:"center"}}>
+        {b.nights?<span style={{fontSize:12,fontWeight:600,color:C.navy,background:"#EEF1F7",
+          padding:"3px 10px",borderRadius:10,whiteSpace:"nowrap"}}>
+          {b.nights} {b.nights===1?t.night:t.nights}</span>:null}
+        {guests&&<span style={{fontSize:12,color:C.mid}}>{guests}</span>}
+      </div>
+      <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",textAlign:"right",minWidth:0}}>
+        <span style={lbl}>{t.checkout}</span>
+        <span style={val}>{fmtDs(b.checkOut,lang)}</span>
+        {b.checkoutTime&&<span style={lbl}>{b.checkoutTime}</span>}
+      </div>
+    </div>
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
+      <span style={{fontSize:13,color:C.mid}}>{t.ref} <strong style={{color:C.dark}}>{b.bookingReference}</strong></span>
+      <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:2}}>
+        <StatusBadge ok={sk==="conf"} warn={sk==="pend"||sk==="over"||sk==="noshow"||sk==="import"} label={t[sk]||(sk==="import"?t.importing:sk)}/>
+        {sk==="canc"&&b.cancellationdate&&
+          <span style={{fontSize:12,color:C.mid}}>{t.cancDate||"Cancellation date"}: {fmtDs(b.cancellationdate,lang)}</span>}
       </div>
     </div>
   </div>;
@@ -1558,7 +1668,7 @@ function VoucherOfferItems({b,lang}){
     {items.map((s,i)=>(
       <li key={i} style={{display:"flex",gap:6,alignItems:"flex-start",
         fontSize:".82rem",fontWeight:400,lineHeight:1.5,marginBottom:2}}>
-        <span style={{color:"#E8501A",fontWeight:700,flexShrink:0,marginTop:1}}>•</span>
+        <span style={{color:"#C94518",fontWeight:700,flexShrink:0,marginTop:1}}>•</span>
         <span>{s.startsWith("•")?s.slice(1).trim():s}</span>
       </li>
     ))}
@@ -1708,7 +1818,7 @@ function VoucherModal({b,lang,onClose}){
                     {getExtraList(b,lang).map((x,i)=>(
                       <li key={i} style={{display:"flex",gap:6,alignItems:"flex-start",
                         fontSize:".82rem",fontWeight:400,lineHeight:1.5,marginBottom:2}}>
-                        <span style={{color:"#E8501A",fontWeight:700,flexShrink:0,marginTop:1}}>•</span>
+                        <span style={{color:"#C94518",fontWeight:700,flexShrink:0,marginTop:1}}>•</span>
                         <span>{x}</span>
                       </li>
                     ))}
@@ -2108,14 +2218,21 @@ function TeCBlock({b,lang,border,bg,mid}){
   const paras=plain.split("\n").map(s=>s.trim()).filter(Boolean);
   return <div style={{marginBottom:"1rem",padding:"12px 14px",borderRadius:10,
     background:bg,border:"1px solid "+border,textAlign:"left"}}>
-    {paras.map((p,i)=>(
-      <p key={i} style={{fontSize:".8rem",color:mid,lineHeight:1.7,
+    {paras.map((p,i)=>{
+      const q=p.replace(/^#{1,6}\s+/,"");
+      return <p key={i} style={{fontSize:".85rem",color:mid,lineHeight:1.7,
         margin:i>0?"6px 0 0":0,textAlign:"left",
-        fontWeight:p.length<80&&!p.startsWith("•")?600:400}}>
-        {p}
-      </p>
-    ))}
+        fontWeight:q.length<80&&!q.startsWith("•")?600:400}}>
+        <MdInline text={q}/>
+      </p>;
+    })}
   </div>;
+}
+// Testi scritti con **grassetto** (markdown): mostra il grassetto invece degli asterischi.
+function MdInline({text}){
+  const parts=String(text||"").split(/\*\*/);
+  if(parts.length<3) return <>{String(text||"").replace(/\*\*/g,"")}</>;
+  return <>{parts.map((s,i)=>i%2?<strong key={i} style={{fontWeight:600,color:C.dark}}>{s}</strong>:s)}</>;
 }
 
 /* ─── OFFER BLOCK HELPER ─────────────────────────────── */
@@ -2167,25 +2284,13 @@ function Overview({b,lang}){
   // Prefer language-specific field, fall back to EN then IT
   const canc  = getCancPolicy(b,lang)||getCancPolicy(b,"EN")||getCancPolicy(b,"IT");
   const offer = getOfferDesc(b,lang)||getOfferDesc(b,"EN")||getOfferDesc(b,"IT");
-  // Somma camera 1 + camera 2 quando addroom=true.
-  // Senza questo, prenotazioni con 2 camere mostravano solo i pax della prima.
-  const totAdults = (b.adults||0) + (b.addroom ? (b.adults2||0) : 0);
-  const totChild  = (b.child||0)  + (b.addroom ? (b.child2||0)  : 0);
-  const totBaby   = (b.baby||0)   + (b.addroom ? (b.baby2||0)   : 0);
-  const pax   = [totAdults>0&&`${totAdults} ${t.adults.toLowerCase()}`,
-    totChild>0&&`${totChild} ${t.children.toLowerCase()}`,
-    totBaby>0&&`${totBaby} ${t.infants.toLowerCase()}`].filter(Boolean).join(" + ");
 
   return <Wrap ch={<>
-    <Grid ch={<>
+    <div className="bb-ov">
       {/* Stay details */}
       <div className="card" style={{padding:"1.5rem"}}>
         <SectionLabel icon={<Ico name="bb-calendar" size={14}/>} ch={t.stay}/>
-        <IRow label={t.ref}     val={b.bookingReference} hi/>
         {b.SupplierBookingReference&&<IRow label={t.hconf} val={b.SupplierBookingReference}/>}
-        {b.checkIn&&<IRow label={t.checkin} val={fmtD(b.checkIn,lang)}/>}
-        {b.checkOut&&<IRow label={t.checkout} val={fmtD(b.checkOut,lang)}/>}
-        {b.nights&&<IRow label={t.nights} val={`${b.nights} ${Number(b.nights)===1?t.night:t.nights}`}/>}
         {getRoomType(b,lang)&&<IRow label={t.room}
           val={fmtRoom(b.numberOfRooms,getRoomType(b,lang))}/>}
         {getRoomType2(b,lang)&&b.numRoom2&&b.addroom&&
@@ -2211,7 +2316,6 @@ function Overview({b,lang}){
             ))}
           </ul>
         </div>}
-        {pax&&<IRow label={<span style={{display:"inline-flex",alignItems:"center",gap:5}}><Ico name="bb-guests" size={13}/> {t.adults}</span>} val={pax}/>}
         <div style={{marginTop:14}}>
           <DocsButton b={b} lang={lang} t={t}/>
         </div>
@@ -2260,10 +2364,6 @@ function Overview({b,lang}){
       {(b.checkinTime||b.checkoutTime||b.hoteladdress||b.hotelAddress||b.Localtaxes||b.PetPolicy||b.DisableAccess)&&
       <div className="card" style={{padding:"1.5rem"}}>
         <SectionLabel icon={<Ico name="bb-hotel" size={16}/>} ch={t.hotelInfo||"Hotel Info"}/>
-        {(b.checkinTime&&b.checkinTime!=="00:00"&&b.checkinTime!=="null")&&
-          <IRow label={<span style={{display:"inline-flex",alignItems:"center",gap:5}}><Ico name="bb-pending" size={13}/> Check-in</span>} val={String(b.checkinTime).slice(0,5)}/>}
-        {(b.checkoutTime&&b.checkoutTime!=="00:00"&&b.checkoutTime!=="null")&&
-          <IRow label={<span style={{display:"inline-flex",alignItems:"center",gap:5}}><Ico name="bb-pending" size={13}/> Check-out</span>} val={String(b.checkoutTime).slice(0,5)}/>}
         {(b.hoteladdress||b.hotelAddress)&&
           <IRow label={t.address||"Address"} val={cleanAddress(b.hoteladdress||b.hotelAddress)}/>}
         {(b.DepositRequest)&&
@@ -2308,9 +2408,7 @@ function Overview({b,lang}){
           {b.roomdescriptionita&&<p style={{fontSize:".83rem",color:C.mid,lineHeight:1.65}}>{b.roomdescriptionita}</p>}
         </div>
       </div>}
-
-
-    </>}/>
+    </div>
   </>}/>;
 }
 
@@ -2692,7 +2790,7 @@ function Payments({b,lang}){
       <div style={{background:C.dark,borderRadius:14,padding:"1.5rem",marginBottom:"1.25rem",
         position:"relative",overflow:"hidden"}}>
         <div style={{position:"absolute",top:-20,right:-20,width:120,height:120,
-          borderRadius:"50%",background:"rgba(232,80,26,.15)"}}/>
+          borderRadius:"50%",background:"rgba(201,69,24,.15)"}}/>
         <div style={{fontSize:".65rem",color:"rgba(255,255,255,.45)",letterSpacing:".1em",
           fontWeight:600,marginBottom:4}}>{t.total.toUpperCase()}</div>
         <div style={{fontSize:"2.4rem",fontWeight:800,color:C.white,lineHeight:1}}>{fmtM(b.sellingPrice, b.sellingPriceForeign)}</div>
@@ -3040,7 +3138,7 @@ function LoginPage({lang,setLang,onFound}){
               fontWeight:700,letterSpacing:".02em",
               transition:"background .2s, transform .1s",
               display:"flex",alignItems:"center",justifyContent:"center",gap:8,
-              boxShadow:canSubmit?"0 4px 20px rgba(232,80,26,.4)":"none",
+              boxShadow:canSubmit?"0 4px 20px rgba(201,69,24,.4)":"none",
             }}>
             {loading
               ?<><span style={{width:16,height:16,border:"2px solid rgba(255,255,255,.4)",
@@ -3054,7 +3152,7 @@ function LoginPage({lang,setLang,onFound}){
             {SLIDES.map((_,i)=>(
               <div key={i} onClick={()=>{setFade(false);setTimeout(()=>{setSlide(i);setFade(true);},300);}}
                 style={{width:i===slide?20:7,height:7,borderRadius:4,cursor:"pointer",
-                  background:i===slide?"#E8501A":"rgba(255,255,255,.4)",
+                  background:i===slide?"#C94518":"rgba(255,255,255,.4)",
                   transition:"all .35s ease"}}/>
             ))}
           </div>
@@ -5169,6 +5267,7 @@ export default function App(){
   const [tab,setTab]=useState("overview");
   const [showMessages,setShowMessages]=useState(false);
   const [services,setServices]=useState([]);
+  const isMobile=useIsMobile();
 
   // Sincronizza il widget Bettie con la lingua del portal (lowercase)
   useEffect(()=>{
@@ -5217,6 +5316,8 @@ export default function App(){
     if(hasCard||baggageLate) setTab("shop");
   },[services,booking]);
 
+  const tabs = booking ? getTabs(booking,services) : [];
+
   if(state==="login")   return <><style>{CSS}</style><LoginPage lang={lang} setLang={setLang}/></>;
   if(state==="loading") return <><style>{CSS}</style><Loading lang={lang}/></>;
   if(state==="error")   return <><style>{CSS}</style><Err lang={lang} msg={errMsg}/></>;
@@ -5224,12 +5325,14 @@ export default function App(){
   return <>
     <style>{CSS}</style>
     <IconSprite/>
-    <div style={{background:C.bg,minHeight:"100vh"}}>
-      <Header b={booking} lang={lang} setLang={setLang} onBell={()=>setShowMessages(true)}/>
+    <div className={isMobile?"bb-has-bnav":""} style={{background:C.bg,minHeight:"100vh"}}>
+      {!isMobile&&<Header b={booking} lang={lang} setLang={setLang} onBell={()=>setShowMessages(true)}
+        tabs={tabs} active={tab} setActive={setTab}/>}
       {showMessages&&<MessagesDrawer b={booking} lang={lang} onClose={()=>setShowMessages(false)}/>}
-      <Hero   b={booking} lang={lang}/>
-      <TabNav active={tab} setActive={setTab} b={booking} lang={lang} services={services}/>
-      <div className="fade-up">
+      <Hero b={booking} lang={lang} isMobile={isMobile} setLang={setLang} onBell={()=>setShowMessages(true)}
+        tab={tab} tabs={tabs}/>
+      {tab==="overview"&&<TripSheet b={booking} lang={lang} isMobile={isMobile}/>}
+      <div className="fade-up" key={tab}>
         {tab==="overview"&&<Overview b={booking} lang={lang}/>}
         {tab==="flights" &&<Flights  b={booking} lang={lang}/>}
         {tab==="payments"&&<Payments b={booking} lang={lang}/>}
@@ -5237,6 +5340,7 @@ export default function App(){
         {tab==="shop"    &&<Shop     b={booking} lang={lang} services={services}/>}
         {tab==="support" &&<Support  b={booking} lang={lang}/>}
       </div>
+      {isMobile&&<BottomNav tabs={tabs} active={tab} setActive={setTab} lang={lang}/>}
     </div>
   </>;
 }
