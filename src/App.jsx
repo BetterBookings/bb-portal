@@ -139,6 +139,12 @@ a{text-decoration:none}
 .bb-ov>.card{break-inside:avoid;margin-bottom:20px;display:block}
 .bb-pay{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start;text-align:left;max-width:960px;margin:0 auto}
 .bb-pay-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+/* Bolla chat: stessa icona di BEYOND (ala su fumetto scuro), solo nel portale */
+.bb-chat-opener{width:68px!important;height:68px!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent url(${import.meta.env.BASE_URL}wing-chat.png) center/contain no-repeat!important;
+  filter:drop-shadow(0 5px 14px rgba(0,0,0,.28))}
+.bb-chat-opener:hover{box-shadow:none!important}
+.bb-chat-opener svg{display:none!important}
 @media(max-width:760px){.bb-pay{grid-template-columns:minmax(0,1fr);gap:12px}}
 /* ── Redesign B: menu in basso (telefono) e menu in alto (computer) ── */
 .bb-bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid ${C.border};
@@ -3666,8 +3672,7 @@ function Support({b,lang}){
   return <Wrap ch={<div style={{maxWidth:720,margin:"0 auto",textAlign:"left",display:"flex",flexDirection:"column",gap:12}}>
     <button onClick={()=>{ if(window.BBChat&&window.BBChat.open) window.BBChat.open(); }}
       style={{background:C.orange,color:"#fff",border:"none",borderRadius:16,padding:16,display:"flex",gap:12,alignItems:"center",cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
-      <span style={{width:44,height:44,borderRadius:22,background:"rgba(255,255,255,.18)",flex:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+      <img src={`${import.meta.env.BASE_URL}wing-chat.png`} alt="" width="48" height="48" style={{flex:"none",objectFit:"contain",display:"block"}}/>
       <span style={{flex:1,display:"flex",flexDirection:"column"}}>
         <span style={{fontSize:".95rem",fontWeight:600}}>{hu.chat}</span>
         <span style={{fontSize:".75rem",color:"#FFE3D9"}}>{hu.chatSub}</span></span>
