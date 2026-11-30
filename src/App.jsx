@@ -3110,11 +3110,14 @@ function bookedItems(b,lang){
   const out=[];
   getExtraList(b,lang).forEach(x=>out.push({title:x}));
   getExtSupplierList(b,lang).forEach(x=>out.push({title:x}));
-  const types=Array.isArray(b.Tourtype)?b.Tourtype:[];
+  // Tour: servizi visibili SOLO a documentazione rilasciata (stessa regola della scheda Voucher)
+  // e solo se confermati (Tourstatus 1).
+  const docsReady=String(b.bookingtype||"1")!=="5"||String(b.Touralldocumentstatus||b.touralldocumentstatus||"")==="3";
+  const types=docsReady&&Array.isArray(b.Tourtype)?b.Tourtype:[];
   const gtx={IT:b.TourGuideTextIT,ES:b.TourGuideTextES,DE:b.TourGuideTextDE}[lang]||[];
   types.forEach((ty,i)=>{
     if(String(ty)==="1") return; // gli hotel del tour stanno già nel Viaggio
-    if(String((b.Tourstatus||[])[i]||"")==="3") return;
+    if(String((b.Tourstatus||[])[i]||"")!=="1") return;
     const name=(gtx[i]||(b.TourGuideText||[])[i]||(b.Tourservicename||[])[i]||"").trim();
     if(!name) return;
     const pd=parseUsDate((b.TourServiceIN||[])[i]);
