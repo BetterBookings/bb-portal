@@ -3094,59 +3094,6 @@ function TodoBox({b,lang,goTab}){
   </div>;
 }
 
-/* ─── GIÀ NEL TUO VIAGGIO (in cima a Extra) ─── */
-const BOOKED_UI = {
-  EN:{title:"Already in your trip",add:"You can add",voucher:"Voucher"},
-  IT:{title:"Già nel tuo viaggio",add:"Puoi aggiungere",voucher:"Voucher"},
-  ES:{title:"Ya en tu viaje",add:"Puedes añadir",voucher:"Bono"},
-  FR:{title:"Déjà dans votre voyage",add:"Vous pouvez ajouter",voucher:"Bon"},
-  DE:{title:"Schon in Ihrer Reise",add:"Sie können hinzufügen",voucher:"Gutschein"},
-  NL:{title:"Al in je reis",add:"Je kunt toevoegen",voucher:"Voucher"},
-  RO:{title:"Deja în călătoria ta",add:"Poți adăuga",voucher:"Voucher"},
-};
-// date dei servizi tour: "M/D/YYYY" o "M/D/YYYY HH:MM" (formato server Be-Scape)
-function parseUsDate(s){ const m=String(s||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/); if(!m) return null; return {d:new Date(+m[3],+m[1]-1,+m[2]),time:m[4]?`${m[4].padStart(2,"0")}:${m[5]}`:""}; }
-function bookedItems(b,lang){
-  const out=[];
-  getExtraList(b,lang).forEach(x=>out.push({title:x}));
-  getExtSupplierList(b,lang).forEach(x=>out.push({title:x}));
-  // Tour: servizi visibili SOLO a documentazione rilasciata (stessa regola della scheda Voucher)
-  // e solo se confermati (Tourstatus 1).
-  const docsReady=String(b.bookingtype||"1")!=="5"||String(b.Touralldocumentstatus||b.touralldocumentstatus||"")==="3";
-  const types=docsReady&&Array.isArray(b.Tourtype)?b.Tourtype:[];
-  const gtx={IT:b.TourGuideTextIT,ES:b.TourGuideTextES,DE:b.TourGuideTextDE}[lang]||[];
-  types.forEach((ty,i)=>{
-    if(String(ty)==="1") return; // gli hotel del tour stanno già nel Viaggio
-    if(String((b.Tourstatus||[])[i]||"")!=="1") return;
-    const name=(gtx[i]||(b.TourGuideText||[])[i]||(b.Tourservicename||[])[i]||"").trim();
-    if(!name) return;
-    const pd=parseUsDate((b.TourServiceIN||[])[i]);
-    const sub=pd?pd.d.toLocaleDateString(FL_LOC[lang]||"en-GB",{weekday:"short",day:"numeric",month:"short"})+(pd.time?" · "+pd.time:""):"";
-    out.push({title:name,sub,link:(b.linkdirecttour||[])[i]||"",when:pd?pd.d.getTime()+(pd.time?0:0):0});
-  });
-  return out;
-}
-function BookedList({b,lang}){
-  const u=BOOKED_UI[lang]||BOOKED_UI.EN;
-  const items=bookedItems(b,lang);
-  if(!items.length) return null;
-  return <>
-    <h2 style={{margin:"4px 0 0",fontSize:".8rem",fontWeight:600,color:C.mid,textTransform:"uppercase",letterSpacing:".06em"}}>{u.title}</h2>
-    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,400px),1fr))",gap:12}}>
-      {items.map((x,i)=><div key={i} style={{background:C.white,border:"1px solid "+C.border,borderRadius:16,padding:"14px 16px",display:"flex",gap:12,alignItems:"center"}}>
-        <span style={{width:44,height:44,borderRadius:12,background:"#E8F6EE",flex:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={C.success} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
-        <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:2}}>
-          <span style={{fontSize:".9rem",fontWeight:600,color:C.dark}}>{x.title}</span>
-          {x.sub&&<span style={{fontSize:".75rem",color:C.mid}}>{x.sub}</span>}
-        </div>
-        {x.link&&<a href={x.link} target="_blank" rel="noopener noreferrer" style={{flex:"none",fontSize:".82rem",fontWeight:600,color:C.orange}}>{u.voucher}</a>}
-      </div>)}
-    </div>
-    <h2 style={{margin:"10px 0 0",fontSize:".8rem",fontWeight:600,color:C.mid,textTransform:"uppercase",letterSpacing:".06em"}}>{u.add}</h2>
-  </>;
-}
-
 function Payments({b,lang,onHelp}){
   const t=T[lang]||T.EN;
   const u=PAY_UI[lang]||PAY_UI.EN;
@@ -5530,8 +5477,7 @@ function Shop({b,lang,services}){
     }
   }
 
-  const hasBooked=bookedItems(b,lang).length>0;
-  if((!services||!services.length)&&!hasBooked) return null;
+  if(!services||!services.length) return null;
 
   const arrow=<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>;
   const round={width:44,height:44,borderRadius:22,background:C.orange,border:"none",flex:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",textDecoration:"none"};
@@ -5541,10 +5487,9 @@ function Shop({b,lang,services}){
       display:"flex",alignItems:"center",gap:7}}>
       <Ico name="bb-eye" size={15} style={{"--bb-ico-line":"#874d00","--bb-ico-fill":"#ffe3ad"}}/> {t.shopPreview}
     </div>}
-    <BookedList b={b} lang={lang}/>
     <p style={{color:C.mid,fontSize:".88rem",margin:"0 2px"}}>{t.shopIntro}</p>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,400px),1fr))",gap:12}}>
-      {(services||[]).map(card=>{
+      {services.map(card=>{
         const st = status[card.id];
         const title=pick(card.title);
         let action;
