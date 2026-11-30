@@ -2289,13 +2289,14 @@ function OfferBlock({offer,board,orange,charcoal,muted}){
 }
 
 /* ─── OVERVIEW ───────────────────────────────────────── */
-function Overview({b,lang}){
+function Overview({b,lang,goTab}){
   const t     = T[lang]||T.EN;
   // Prefer language-specific field, fall back to EN then IT
   const canc  = getCancPolicy(b,lang)||getCancPolicy(b,"EN")||getCancPolicy(b,"IT");
   const offer = getOfferDesc(b,lang)||getOfferDesc(b,"EN")||getOfferDesc(b,"IT");
 
   return <Wrap ch={<>
+    <TodoBox b={b} lang={lang} goTab={goTab}/>
     <div className="bb-ov">
       {/* Stay details */}
       <div className="card" style={{padding:"1.5rem"}}>
@@ -3004,11 +3005,8 @@ function SalesNoteB({b,t,u}){
   return null;
 }
 
-function Payments({b,lang,onHelp}){
-  const t=T[lang]||T.EN;
-  const u=PAY_UI[lang]||PAY_UI.EN;
-  // salestype=2 → hide payments section entirely
-  if(String(b.salestype||b.SalesType||"")==="2") return null;
+// Piano pagamenti condiviso da Pagamenti e dal riquadro "Da fare" (stesse regole).
+function payPlan(b,t){
   const hasFee = String(b.Administrationfee||b.administrationfee||"").toLowerCase()==="true";
   const allPaid = String(b.Paymentcompleted).toLowerCase()==="true";
   const amount2 = (hasFee&&!allPaid&&b.secondpaymentwithadmfee) ? b.secondpaymentwithadmfee : b.amount2Payment;
@@ -3035,6 +3033,123 @@ function Payments({b,lang,onHelp}){
   const current=ps.find(p=>!p.paid);
   const canc=STATUS_CODE[String(b.bookingstatus)]==="canc";
   const showFee=hasFee&&!allPaid;
+  const st=String(b.salestype||b.SalesType||"");
+  return {hasFee,allPaid,ps,total,paidSum,left,pct,current,canc,showFee,st,hidden:st==="2"};
+}
+
+/* ─── DA FARE (riquadro in cima al Viaggio) ─── */
+const TODO_UI = {
+  EN:{title:"To do",balance:"Balance",autoOn:"Automatic charge on {d} to the card used for the deposit",payBy:"To pay by {d}",failed:"The automatic charge did not go through: please pay now",paidOf:"Paid {a} of {b}",seePay:"See payments",payNow:"Pay now",checkin:"Online check-in",checkinTxt:"Your flight leaves on {d}. Online check-in on the airline's website usually opens 24 to 48 hours before.",seeFlight:"Flight details"},
+  IT:{title:"Da fare",balance:"Saldo",autoOn:"Addebito automatico il {d} sulla carta dell’acconto",payBy:"Da pagare entro il {d}",failed:"L’addebito automatico non è andato a buon fine: paga ora",paidOf:"Pagato {a} su {b}",seePay:"Vedi pagamenti",payNow:"Paga ora",checkin:"Check-in online",checkinTxt:"Il tuo volo parte il {d}. Il check-in online sul sito della compagnia apre di solito da 24 a 48 ore prima.",seeFlight:"Dettagli volo"},
+  ES:{title:"Pendiente",balance:"Saldo",autoOn:"Cargo automático el {d} en la tarjeta del depósito",payBy:"A pagar antes del {d}",failed:"El cargo automático no se ha podido realizar: paga ahora",paidOf:"Pagado {a} de {b}",seePay:"Ver pagos",payNow:"Pagar ahora",checkin:"Check-in online",checkinTxt:"Tu vuelo sale el {d}. El check-in online en la web de la aerolínea suele abrir entre 24 y 48 horas antes.",seeFlight:"Detalles del vuelo"},
+  FR:{title:"À faire",balance:"Solde",autoOn:"Prélèvement automatique le {d} sur la carte de l’acompte",payBy:"À payer avant le {d}",failed:"Le prélèvement automatique n’a pas abouti : payez maintenant",paidOf:"Payé {a} sur {b}",seePay:"Voir les paiements",payNow:"Payer maintenant",checkin:"Enregistrement en ligne",checkinTxt:"Votre vol part le {d}. L’enregistrement en ligne sur le site de la compagnie ouvre en général 24 à 48 heures avant.",seeFlight:"Détails du vol"},
+  DE:{title:"Zu erledigen",balance:"Restzahlung",autoOn:"Automatische Abbuchung am {d} von der Karte der Anzahlung",payBy:"Zu zahlen bis {d}",failed:"Die automatische Abbuchung hat nicht geklappt: bitte jetzt bezahlen",paidOf:"Bezahlt {a} von {b}",seePay:"Zahlungen ansehen",payNow:"Jetzt bezahlen",checkin:"Online Check-in",checkinTxt:"Ihr Flug geht am {d}. Der Online Check-in auf der Website der Airline öffnet meist 24 bis 48 Stunden vorher.",seeFlight:"Flugdetails"},
+  NL:{title:"Te doen",balance:"Restbetaling",autoOn:"Automatische afschrijving op {d} van de kaart van de aanbetaling",payBy:"Te betalen vóór {d}",failed:"De automatische afschrijving is niet gelukt: betaal nu",paidOf:"Betaald {a} van {b}",seePay:"Betalingen bekijken",payNow:"Nu betalen",checkin:"Online inchecken",checkinTxt:"Je vlucht vertrekt op {d}. Online inchecken op de site van de maatschappij opent meestal 24 tot 48 uur vooraf.",seeFlight:"Vluchtdetails"},
+  RO:{title:"De făcut",balance:"Sold",autoOn:"Debitare automată pe {d} de pe cardul avansului",payBy:"De plătit până pe {d}",failed:"Debitarea automată nu a reușit: plătește acum",paidOf:"Plătit {a} din {b}",seePay:"Vezi plățile",payNow:"Plătește acum",checkin:"Check-in online",checkinTxt:"Zborul tău pleacă pe {d}. Check-in-ul online pe site-ul companiei se deschide de obicei cu 24-48 de ore înainte.",seeFlight:"Detalii zbor"},
+};
+
+function TodoBox({b,lang,goTab}){
+  const t=T[lang]||T.EN;
+  const u=TODO_UI[lang]||TODO_UI.EN;
+  const items=[];
+  // 1) saldo da pagare
+  const pp=payPlan(b,t);
+  if(!pp.hidden&&!pp.canc&&pp.current&&pp.total>0){
+    const cur=pp.current;
+    const d=cur.date?fmtDs(cur.date,lang):"";
+    let sub, urgent=false;
+    if(pp.showFee){ sub=u.failed; urgent=true; }
+    else if(pp.st==="1"||pp.st==="4") sub=d?u.autoOn.replace("{d}",d):"";
+    else sub=d?u.payBy.replace("{d}",d):"";
+    items.push(<div key="pay" style={{display:"flex",flexDirection:"column",gap:8}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:12}}>
+        <span style={{fontSize:".95rem",fontWeight:600}}>{u.balance} · {cur.label}</span>
+        {cur.amount?<span style={{fontSize:"1.1rem",fontWeight:700,whiteSpace:"nowrap"}}>{fmtM(cur.amount)}</span>:null}
+      </div>
+      {sub&&<span style={{fontSize:".78rem",color:urgent?"#FFC9B5":C.navySoft,fontWeight:urgent?600:400,lineHeight:1.5}}>{sub}</span>}
+      <div style={{height:8,borderRadius:4,background:"rgba(255,255,255,.18)",overflow:"hidden"}}><div style={{width:pp.pct+"%",height:8,background:C.brand}}/></div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+        <span style={{fontSize:".75rem",color:C.navySoft}}>{u.paidOf.replace("{a}",fmtM(pp.paidSum)).replace("{b}",fmtM(pp.total))}</span>
+        {pp.showFee&&b.invoice2
+          ? <a href={b.invoice2} target="_blank" rel="noopener noreferrer" style={{height:36,padding:"0 14px",borderRadius:18,background:C.orange,color:"#fff",fontSize:".8rem",fontWeight:600,display:"inline-flex",alignItems:"center",textDecoration:"none"}}>{u.payNow}</a>
+          : <button onClick={()=>goTab&&goTab("payments")} style={{height:36,padding:"0 14px",borderRadius:18,border:"1px solid rgba(255,255,255,.35)",background:"transparent",color:"#fff",fontFamily:"inherit",fontSize:".8rem",fontWeight:600,cursor:"pointer"}}>{u.seePay}</button>}
+      </div>
+    </div>);
+  }
+  // 2) check-in online: volo confermato che parte nei prossimi 3 giorni (andata o ritorno)
+  const fsN=({"1":"1","2":"2","3":"3","TO RELEASE":"1","CONFIRMED":"2","CANCELLED":"3"})[String(b.FlightStatus||"").trim().toUpperCase()]||"";
+  if((b.flight||b.Airline1)&&(fsN===""||fsN==="2")){
+    const now=Date.now();
+    const next=[b.DepartureTime,b.DepartureTime2].map(flD).filter(Boolean).find(d=>d.getTime()>now&&d.getTime()-now<3*86400000);
+    if(next) items.push(<div key="ci" style={{display:"flex",flexDirection:"column",gap:8}}>
+      <span style={{fontSize:".95rem",fontWeight:600}}>{u.checkin}</span>
+      <span style={{fontSize:".78rem",color:C.navySoft,lineHeight:1.5}}>{u.checkinTxt.replace("{d}",`${flDay(next,lang)} · ${flTime(next)}`)}</span>
+      <div><button onClick={()=>goTab&&goTab("flights")} style={{height:36,padding:"0 14px",borderRadius:18,border:"none",background:C.orange,color:"#fff",fontFamily:"inherit",fontSize:".8rem",fontWeight:600,cursor:"pointer"}}>{u.seeFlight}</button></div>
+    </div>);
+  }
+  if(!items.length) return null;
+  return <div style={{background:C.navy,color:"#fff",borderRadius:16,padding:"16px",display:"flex",flexDirection:"column",gap:14,textAlign:"left",marginBottom:20}}>
+    <span style={{fontSize:".75rem",fontWeight:600,color:C.navySoft,textTransform:"uppercase",letterSpacing:".06em"}}>{u.title}</span>
+    {items.map((x,i)=><div key={i} style={i?{borderTop:"1px solid rgba(255,255,255,.14)",paddingTop:14}:null}>{x}</div>)}
+  </div>;
+}
+
+/* ─── GIÀ NEL TUO VIAGGIO (in cima a Extra) ─── */
+const BOOKED_UI = {
+  EN:{title:"Already in your trip",add:"You can add",voucher:"Voucher"},
+  IT:{title:"Già nel tuo viaggio",add:"Puoi aggiungere",voucher:"Voucher"},
+  ES:{title:"Ya en tu viaje",add:"Puedes añadir",voucher:"Bono"},
+  FR:{title:"Déjà dans votre voyage",add:"Vous pouvez ajouter",voucher:"Bon"},
+  DE:{title:"Schon in Ihrer Reise",add:"Sie können hinzufügen",voucher:"Gutschein"},
+  NL:{title:"Al in je reis",add:"Je kunt toevoegen",voucher:"Voucher"},
+  RO:{title:"Deja în călătoria ta",add:"Poți adăuga",voucher:"Voucher"},
+};
+// date dei servizi tour: "M/D/YYYY" o "M/D/YYYY HH:MM" (formato server Be-Scape)
+function parseUsDate(s){ const m=String(s||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/); if(!m) return null; return {d:new Date(+m[3],+m[1]-1,+m[2]),time:m[4]?`${m[4].padStart(2,"0")}:${m[5]}`:""}; }
+function bookedItems(b,lang){
+  const out=[];
+  getExtraList(b,lang).forEach(x=>out.push({title:x}));
+  getExtSupplierList(b,lang).forEach(x=>out.push({title:x}));
+  const types=Array.isArray(b.Tourtype)?b.Tourtype:[];
+  const gtx={IT:b.TourGuideTextIT,ES:b.TourGuideTextES,DE:b.TourGuideTextDE}[lang]||[];
+  types.forEach((ty,i)=>{
+    if(String(ty)==="1") return; // gli hotel del tour stanno già nel Viaggio
+    if(String((b.Tourstatus||[])[i]||"")==="3") return;
+    const name=(gtx[i]||(b.TourGuideText||[])[i]||(b.Tourservicename||[])[i]||"").trim();
+    if(!name) return;
+    const pd=parseUsDate((b.TourServiceIN||[])[i]);
+    const sub=pd?pd.d.toLocaleDateString(FL_LOC[lang]||"en-GB",{weekday:"short",day:"numeric",month:"short"})+(pd.time?" · "+pd.time:""):"";
+    out.push({title:name,sub,link:(b.linkdirecttour||[])[i]||"",when:pd?pd.d.getTime()+(pd.time?0:0):0});
+  });
+  return out;
+}
+function BookedList({b,lang}){
+  const u=BOOKED_UI[lang]||BOOKED_UI.EN;
+  const items=bookedItems(b,lang);
+  if(!items.length) return null;
+  return <>
+    <h2 style={{margin:"4px 0 0",fontSize:".8rem",fontWeight:600,color:C.mid,textTransform:"uppercase",letterSpacing:".06em"}}>{u.title}</h2>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,400px),1fr))",gap:12}}>
+      {items.map((x,i)=><div key={i} style={{background:C.white,border:"1px solid "+C.border,borderRadius:16,padding:"14px 16px",display:"flex",gap:12,alignItems:"center"}}>
+        <span style={{width:44,height:44,borderRadius:12,background:"#E8F6EE",flex:"none",display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={C.success} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:2}}>
+          <span style={{fontSize:".9rem",fontWeight:600,color:C.dark}}>{x.title}</span>
+          {x.sub&&<span style={{fontSize:".75rem",color:C.mid}}>{x.sub}</span>}
+        </div>
+        {x.link&&<a href={x.link} target="_blank" rel="noopener noreferrer" style={{flex:"none",fontSize:".82rem",fontWeight:600,color:C.orange}}>{u.voucher}</a>}
+      </div>)}
+    </div>
+    <h2 style={{margin:"10px 0 0",fontSize:".8rem",fontWeight:600,color:C.mid,textTransform:"uppercase",letterSpacing:".06em"}}>{u.add}</h2>
+  </>;
+}
+
+function Payments({b,lang,onHelp}){
+  const t=T[lang]||T.EN;
+  const u=PAY_UI[lang]||PAY_UI.EN;
+  // salestype=2 → hide payments section entirely
+  if(String(b.salestype||b.SalesType||"")==="2") return null;
+  const {allPaid,ps,total,paidSum,left,pct,current,canc,showFee,hasFee}=payPlan(b,t);
 
   const summary=<div style={{...PAY_CARD,padding:"18px 16px",display:"flex",flexDirection:"column",gap:10}}>
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:12,flexWrap:"wrap"}}>
@@ -5412,7 +5527,8 @@ function Shop({b,lang,services}){
     }
   }
 
-  if(!services||!services.length) return null;
+  const hasBooked=bookedItems(b,lang).length>0;
+  if((!services||!services.length)&&!hasBooked) return null;
 
   const arrow=<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>;
   const round={width:44,height:44,borderRadius:22,background:C.orange,border:"none",flex:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",textDecoration:"none"};
@@ -5422,9 +5538,10 @@ function Shop({b,lang,services}){
       display:"flex",alignItems:"center",gap:7}}>
       <Ico name="bb-eye" size={15} style={{"--bb-ico-line":"#874d00","--bb-ico-fill":"#ffe3ad"}}/> {t.shopPreview}
     </div>}
+    <BookedList b={b} lang={lang}/>
     <p style={{color:C.mid,fontSize:".88rem",margin:"0 2px"}}>{t.shopIntro}</p>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,400px),1fr))",gap:12}}>
-      {services.map(card=>{
+      {(services||[]).map(card=>{
         const st = status[card.id];
         const title=pick(card.title);
         let action;
@@ -5536,7 +5653,7 @@ export default function App(){
         tab={tab} tabs={tabs}/>
       {tab==="overview"&&<TripSheet b={booking} lang={lang} isMobile={isMobile}/>}
       <div className="fade-up" key={tab}>
-        {tab==="overview"&&<Overview b={booking} lang={lang}/>}
+        {tab==="overview"&&<Overview b={booking} lang={lang} goTab={setTab}/>}
         {tab==="flights" &&<Flights  b={booking} lang={lang}
           onAddBaggage={()=>{ try{ const q=new URLSearchParams(location.search); q.set("service","baggage"); history.replaceState(null,"","?"+q.toString()); }catch(e){} setTab("shop"); }}/>}
         {tab==="payments"&&<Payments b={booking} lang={lang}
