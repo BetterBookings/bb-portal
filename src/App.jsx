@@ -5490,6 +5490,9 @@ export default function App(){
         setBooking(data);
         const l=LANG_MAP[data.customerlanguage]||"EN";
         setLang(T[l]?l:"EN");
+        // ?tab=flights (link "eTicket" generato da Be-Scape): apre direttamente quella scheda, se esiste
+        const qt=getQ("tab");
+        if(qt){ try{ if(getTabs(data,[]).some(x=>x.id===qt)) setTab(qt); }catch(e){} }
         setState("ready");
         // Servizi addizionali — gate lato server: lista vuota se SERVICES_ENABLED
         // è spento e non c'è ?preview=services nell'URL (invisibile ai clienti).
